@@ -279,11 +279,9 @@ properties:
 
    % outdoor brightness level (0-100), updated hourly
    piBrightness
-   % updated here and there
-   piWeather
 
-   % updated every day
-   pbStormy = TRUE
+   piTimePeriod
+   piWeather = WEATHER_CLEAR
 
    poLibrary = $
    poParliament = $
@@ -3557,6 +3555,11 @@ messages:
       return $;
    }
 
+   GetTimePeriod()
+   {
+      return piTimePeriod;
+   }
+
    GetWeather()
    {
       return piWeather;
@@ -3586,12 +3589,12 @@ messages:
    }
 
    RecalcWeatherConditions()
-   "Resets piStormy randomly"
+   "Sets piWeather randomly"
    {
-      pbStormy = False;
-      if Random(1,100) <= 100
+      piWeather = WEATHER_CLEAR;
+      if Random(1,100) <= 20
       {
-         pbStormy = True;
+         piWeather = WEATHER_CLOUDY;
       }
       return;
    }
@@ -3603,36 +3606,23 @@ messages:
 
       if piHour < 6 or piHour > 20
       {
-         piWeather = WEATHER_NIGHT;
+         piTimePeriod = TIME_PERIOD_NIGHT;
       }
       else
       {
          if piHour > 17
          {
-            piWeather = WEATHER_DUSK;
-            if pbStormy
-            {
-               piWeather = WEATHER_DUSK_STORMY;
-            }
-
+            piTimePeriod = TIME_PERIOD_DUSK;
          }
          else
          {
             if piHour < 9
             {
-               piWeather = WEATHER_DAWN;
-               if pbStormy
-               {
-                  piWeather = WEATHER_DAWN_STORMY;
-               }
+               piTimePeriod = TIME_PERIOD_DAWN;
             }
             else
             {
-               piWeather = WEATHER_DAY;
-               if pbStormy
-               {
-                  piWeather = WEATHER_DAY_STORMY;
-               }
+               piTimePeriod = TIME_PERIOD_DAY;
             }
          }
       }

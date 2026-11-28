@@ -112,6 +112,13 @@ properties:
    pbReportHotPlates = FALSE
 
    %
+   % Weather settings
+   %
+
+   % Percent chance for weather to become cloudy.
+   piCloudyChance = 20
+
+   %
    % Miscellaneous
    %
 
@@ -311,6 +318,13 @@ messages:
       return pbReportHotPlates;
    }
 
+   %
+   % Weather
+   %
+   GetCloudyChance()
+   {
+      return piCloudyChance;
+   }
 
    %
    % Miscellaneous

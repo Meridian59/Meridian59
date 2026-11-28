@@ -3589,13 +3589,18 @@ messages:
    }
 
    RecalcWeatherConditions()
-   "Sets piWeather randomly"
+   "Sets piWeather randomly based on weather settings"
    {
-      piWeather = WEATHER_CLEAR;
-      if Random(1,100) <= 20
+      local iRoll = Random(1,100);
+
+      local iCloudyChance = Send(Send(self,@GetSettings),@GetCloudyChance);
+      if iRoll <= iCloudyChance
       {
          piWeather = WEATHER_CLOUDY;
+         return;
       }
+
+      piWeather = WEATHER_CLEAR;
       return;
    }
 

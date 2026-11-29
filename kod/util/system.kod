@@ -3604,6 +3604,14 @@ messages:
       return;
    }
 
+   SetGlobalWeather(what = $)
+   "Directly sets the weather in the world"
+   {
+      piWeather = what;
+      Send(self, @RecalcLightAndWeather);
+      return;
+   }
+
    NewGameHour()
    "Recalculates the light and weather, based on piHour"
    {

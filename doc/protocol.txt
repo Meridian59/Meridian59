@@ -254,7 +254,7 @@ Get article's text
 Post article
 <BP_POST_ARTICLE> <newsgroup-id> <title string> <body string>
 ----------------------------------------------------------
-Delete article (DMs only)
+Delete article
 <BP_DELETE_ARTICLE> <newsgroup-id> <article-index>
 ----------------------------------------------------------
 

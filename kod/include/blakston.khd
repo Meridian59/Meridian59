@@ -2780,8 +2780,8 @@
 
    % Quest misc constants
 
-   % A player must be this close to an NPC to hand over a quest item or
-   %  show up for a quest.
+   % How close (unsquared distance) a player must be to a quest NPC to hand over 
+   %  an item or to count as having arrived.
    Q_NPC_CLOSE_ENOUGH   = 5
 
    % Quest types (Not yet implemented)

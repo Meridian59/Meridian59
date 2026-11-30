@@ -180,6 +180,7 @@ INT_PTR CALLBACK ReadNewsDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
       ListView_InsertColumn(hList, 2, &lvcol);
 
       article_index = -1;
+      lastRequestedIndex = -1;
       info->articles = NULL;
 
       // Ask for articles if we have read permission

@@ -415,7 +415,6 @@ void SetupDeleteButton(HWND hDlg, bool can_delete)
 
    if (can_delete)
    {
-      EnableWindow(hDelete, FALSE);
       ShowWindow(hDelete, SW_SHOW);
       return;
    }

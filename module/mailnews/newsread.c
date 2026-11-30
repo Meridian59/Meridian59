@@ -419,6 +419,7 @@ void SetupDeleteButton(HWND hDlg, bool can_delete)
       return;
    }
 
+   // Delete stays hidden, so move Close into its slot to close the gap
    GetWindowRect(hDelete, &delete_rect);
    MapWindowPoints(HWND_DESKTOP, hDlg, (POINT *)&delete_rect, 2);
    SetWindowPos(GetDlgItem(hDlg, IDOK), NULL, delete_rect.left, delete_rect.top, 0, 0,

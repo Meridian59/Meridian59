@@ -3995,6 +3995,12 @@ messages:
       return FALSE;
    }
 
+   CanDeleteNewsArticles(who = $)
+   "Return whether `who` may delete articles from newsgroups held by this room."
+   {
+      return FALSE;
+   }
+
    DeleteWallsAroundBattler(who=$)
    "Deletes walls in a small radius around target battler."   
    {

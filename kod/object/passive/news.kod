@@ -109,6 +109,22 @@ messages:
       return NEWS_PERMISSION_READ_WRITE;			% read-write by everybody
    }
 
+   CanDeleteArticles(who = $)
+   "Return TRUE if `who` can delete articles from this newsgroup."
+   {
+      if IsClass(who,&Admin)
+      {
+         return TRUE;
+      }
+
+      if poOwner = $
+      {
+         return FALSE;
+      }
+
+      return Send(poOwner,@CanDeleteNewsArticles,#who=who);
+   }
+
    PostNews(what = $,title = $,body = $)
    {
       local iMessage_num;

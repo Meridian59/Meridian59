@@ -4326,8 +4326,7 @@ messages:
       if pbLogged_on
          AND (iPermission & NEWS_PERMISSION_READ)
       {
-         % Deletion is a moderation power tied to the user, so it's added here
-         if IsClass(self,&Admin)
+         if Send(what,@CanDeleteArticles,#who=self)
          {
             iPermission = iPermission | NEWS_PERMISSION_DELETE;
          }
@@ -5982,15 +5981,6 @@ messages:
 
    UserDeleteNewsArticle(nid = $,num = $)
    {
-      % Re-check that the user is authorized to delete articles
-      if NOT IsClass(self,&Admin)
-      {
-         Debug("ALERT! Non-Admin",Send(self,@GetTrueName),self,
-               "tried to delete news article",num,"from nid",nid);
-
-         return;
-      }
-
       local oNews = Send(SYS,@FindNewsByNum,#num=nid);
       if oNews = $
       {
@@ -6004,6 +5994,16 @@ messages:
       {
          Debug("Client request for deleting news from another room, user = ",
                Send(self,@GetName));
+
+         return;
+      }
+
+      % Re-check that the user is authorized to delete articles
+      if NOT Send(oNews,@CanDeleteArticles,#who=self)
+      {
+         Debug("ALERT!",Send(self,@GetTrueName),self,
+               "tried to delete news article",num,"from nid",nid,
+               "without permission");
 
          return;
       }

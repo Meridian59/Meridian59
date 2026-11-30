@@ -1244,6 +1244,17 @@ messages:
       return poGuild_owner;
    }
 
+   CanDeleteNewsArticles(who = $)
+   "Return TRUE if `who` can delete newsgroup articles in this guild hall, FALSE otherwise."
+   {
+      if poGuild_owner = $
+      {
+         return FALSE;
+      }
+
+      return Send(poGuild_owner,@GetRank,#who=who) = RANK_MASTER;
+   }
+
    CreateYellZoneList()
    {
       plYell_zone = $;

@@ -87,6 +87,12 @@ messages:
       return Send(Send(SYS,@FindNewsByNum,#num=piNews),@GetNewsPermission,#what=what);
    }
 
+   CanDeleteArticles(who = $)
+   "Return whether `who` may delete articles from the newsgroup."
+   {
+      return Send(Send(SYS,@FindNewsByNum,#num=piNews),@CanDeleteArticles,#who=who);
+   }
+
    PostNews(what = $,title = $,body = $)
    {
       return Send(Send(SYS,@FindNewsByNum,#num=piNews),@PostNews,

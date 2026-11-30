@@ -33,6 +33,7 @@
 #define IDS_BADNAME                     20
 #define IDS_TOOMANYRECIPIENTS           21
 #define IDS_CANTREPLY                   22
+#define IDS_DELETEARTICLE               23
 #define IDS_JANUARY                     32
 #define IDS_FEBRUARY                    33
 #define IDS_MARCH                       34
@@ -84,6 +85,7 @@
 #define IDC_REPLYALL                    1124
 #define IDC_REPLYMAIL                   1125
 #define IDS_DELETEMULTIPLE              1126
+#define IDC_DELETENEWS                  1127
 #define IDC_STATIC                      -1
 
 // Next default values for new objects

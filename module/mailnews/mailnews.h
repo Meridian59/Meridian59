@@ -32,6 +32,7 @@
 #define RequestArticles(group)       ToServer(BP_REQ_ARTICLES, msg_table, group)
 #define RequestArticle(group, index) ToServer(BP_REQ_ARTICLE, msg_table, group, index)
 #define SendArticle(group, s1, s2)   ToServer(BP_POST_ARTICLE, msg_table, group, s1, s2)
+#define RequestDeleteArticle(group, index) ToServer(BP_DELETE_ARTICLE, msg_table, group, index)
 extern client_message msg_table[];
 
 extern ClientInfo *cinfo;         // Holds data passed from main client

@@ -82,10 +82,11 @@ BEGIN
     LTEXT           "",IDC_NEWSDESC,4,4,297,8
     CONTROL         "",IDC_NEWSLIST,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,4,15,297,125,WS_EX_CLIENTEDGE
     PUSHBUTTON      "&Responder",IDC_REPLY,5,143,42,12
-    PUSHBUTTON      "Responder ao &autor",IDC_REPLYMAIL,51,143,73,12,WS_DISABLED
-    PUSHBUTTON      "&Escrever mensagem",IDC_NEWSPOST,128,143,73,12
-    PUSHBUTTON      "&Atualizar",IDC_RESCAN,205,143,41,12
-    PUSHBUTTON      "&Fechar",IDOK,251,143,46,12
+    PUSHBUTTON      "Resp. ao &autor",IDC_REPLYMAIL,51,143,60,12,WS_DISABLED
+    PUSHBUTTON      "&Escrever",IDC_NEWSPOST,115,143,42,12
+    PUSHBUTTON      "&Atualizar",IDC_RESCAN,161,143,41,12
+    PUSHBUTTON      "E&xcluir",IDC_DELETENEWS,206,143,35,12,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "&Fechar",IDOK,245,143,46,12
     EDITTEXT        IDC_NEWSEDIT,4,161,297,157,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
 END
 
@@ -128,6 +129,7 @@ BEGIN
     IDS_TOOMANYRECIPIENTS   "Esta mensagem tem uma quantidade muito grande de destinatários.\n\nVocê deseja enviá-la somente para o primeiro destinatário?"
     IDS_CANTREPLY           "Você não pode responder esta mensagem."
     IDS_DELETEMULTIPLE      "Tem certeza que deseja excluir %d mensagens?"
+    IDS_DELETEARTICLE       "Tem certeza que deseja excluir o artigo ""%s""?"
 END
 
 STRINGTABLE 
@@ -235,9 +237,10 @@ BEGIN
     CONTROL         "",IDC_NEWSLIST,"SysListView32",LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | WS_BORDER | WS_TABSTOP,4,15,297,125,WS_EX_CLIENTEDGE
     PUSHBUTTON      "Antworten",IDC_REPLY,5,143,42,12
     PUSHBUTTON      "A&utor antworten",IDC_REPLYMAIL,51,143,58,12,WS_DISABLED
-    PUSHBUTTON      "&Nachricht verfassen",IDC_NEWSPOST,113,143,68,12
-    PUSHBUTTON      "A&ktualisieren",IDC_RESCAN,185,143,46,12
-    PUSHBUTTON      "Schließen",IDOK,236,143,41,12
+    PUSHBUTTON      "&Verfassen",IDC_NEWSPOST,113,143,45,12
+    PUSHBUTTON      "A&ktualisieren",IDC_RESCAN,162,143,46,12
+    PUSHBUTTON      "&Löschen",IDC_DELETENEWS,212,143,35,12,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "Schließen",IDOK,251,143,41,12
     EDITTEXT        IDC_NEWSEDIT,4,161,297,157,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
 END
 
@@ -276,6 +279,7 @@ BEGIN
     IDS_TOOMANYRECIPIENTS   "Diese Nachricht kann nicht an soviele Empfänger versandt werden.\nWillst Du Sie and die ersten %d Empfänger versenden?"
     IDS_CANTREPLY           "Du kannst auf diese Nachricht nicht antworten."
     IDS_DELETEMULTIPLE      "Sind Sie sicher, dass Sie %d Nachrichten löschen möchten?"
+    IDS_DELETEARTICLE       "Sind Sie sicher, dass Sie den Artikel ""%s"" löschen möchten?"
 END
 
 STRINGTABLE 
@@ -387,7 +391,8 @@ BEGIN
     PUSHBUTTON      "&Mail author",IDC_REPLYMAIL,51,143,42,12,WS_DISABLED
     PUSHBUTTON      "&Post",IDC_NEWSPOST,97,143,41,12
     PUSHBUTTON      "Re&scan",IDC_RESCAN,142,143,41,12
-    PUSHBUTTON      "&Close",IDOK,187,143,41,12
+    PUSHBUTTON      "&Delete",IDC_DELETENEWS,187,143,41,12,NOT WS_VISIBLE | WS_DISABLED
+    PUSHBUTTON      "&Close",IDOK,232,143,41,12
     EDITTEXT        IDC_NEWSEDIT,4,161,297,157,ES_MULTILINE | ES_AUTOVSCROLL | ES_READONLY | WS_VSCROLL
 END
 
@@ -497,6 +502,7 @@ BEGIN
     IDS_TOOMANYRECIPIENTS   "This message has more than the allowed number of recipients.\nDo you want to send it to only the first %d recipients?"
     IDS_CANTREPLY           "You cannot reply to this message."
     IDS_DELETEMULTIPLE      "Are you sure you want to delete %d messages?"
+    IDS_DELETEARTICLE       "Are you sure you want to delete the article ""%s""?"
 END
 
 STRINGTABLE 

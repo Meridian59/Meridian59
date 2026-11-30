@@ -254,6 +254,9 @@ Get article's text
 Post article
 <BP_POST_ARTICLE> <newsgroup-id> <title string> <body string>
 ----------------------------------------------------------
+Delete article
+<BP_DELETE_ARTICLE> <newsgroup-id> <article-index>
+----------------------------------------------------------
 
 
 
@@ -599,6 +602,7 @@ Object description of newsgroup
 <permission> = 1 byte 
 	bit 0 is 1 if user can read group
 	bit 1 is 1 if user can post to group
+	bit 2 is 1 if user can delete articles from group
 ----------------------------------------------------------
 List of newsgroup's articles
 <BP_ARTICLES> <newsgroup-id> <part> <num-articles> <article-header>*

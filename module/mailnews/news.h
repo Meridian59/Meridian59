@@ -21,6 +21,7 @@ static const int MAX_NEWS_SUBJECT = 300;
 /* Permissions to be able to read and post news */
 #define NEWS_READ 0x01
 #define NEWS_POST 0x02
+#define NEWS_DELETE 0x04
 
 /* Per-article information */
 typedef struct

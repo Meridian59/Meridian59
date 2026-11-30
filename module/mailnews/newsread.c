@@ -53,6 +53,7 @@ static void UserReplyNewsMail(NewsArticle *article);
 static void OnColumnClick(LPNMLISTVIEW pLVInfo);
 static int CALLBACK CompareNewsListItems(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort);
 static void ResetNewsListSort(HWND hListView);
+static void SetupDeleteButton(HWND hDlg, bool can_delete);
 
 /****************************************************************************/
 /*
@@ -192,6 +193,8 @@ INT_PTR CALLBACK ReadNewsDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
       if (!(info->permissions & NEWS_POST))
          EnableWindow(GetDlgItem(hDlg, IDC_NEWSPOST), FALSE);
 
+      SetupDeleteButton(hDlg, (info->permissions & NEWS_DELETE) != 0);
+
       SetTimer(hDlg, 1, 100, NULL);
 
       hReadNewsDialog = hDlg;
@@ -268,6 +271,8 @@ INT_PTR CALLBACK ReadNewsDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
       SetWindowText(hEdit, (char *)lParam);
       if (info->permissions & NEWS_POST)
          EnableWindow(GetDlgItem(hDlg, IDC_REPLY), TRUE);
+      if (info->permissions & NEWS_DELETE)
+         EnableWindow(GetDlgItem(hDlg, IDC_DELETENEWS), TRUE);
       EnableWindow(GetDlgItem(hDlg, IDC_REPLYMAIL), TRUE);
       SetTimer(hDlg, 1, 1000, NULL);
       return TRUE;
@@ -369,6 +374,23 @@ INT_PTR CALLBACK ReadNewsDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
          SetFocus(hList);
          return TRUE;
 
+      case IDC_DELETENEWS:
+         if (!(info->permissions & NEWS_DELETE))
+            break;
+
+         if (!ListViewGetCurrentData(hList, &index, (int *)&article))
+            break;
+
+         if (!AreYouSure(hInst, hDlg, NO_BUTTON, IDS_DELETEARTICLE, article->title))
+            return TRUE;
+
+         RequestDeleteArticle(info->newsgroup, article->num);
+         SetWindowText(hEdit, "");
+         EnableWindow(GetDlgItem(hDlg, IDC_DELETENEWS), FALSE);
+         RequestArticles(info->newsgroup);
+         SetFocus(hList);
+         return TRUE;
+
       case IDC_RESCAN:
          RequestArticles(info->newsgroup);
          ResetNewsListSort(hList);
@@ -384,6 +406,24 @@ INT_PTR CALLBACK ReadNewsDialogProc(HWND hDlg, UINT message, WPARAM wParam, LPAR
       }
    }
    return FALSE;
+}
+
+void SetupDeleteButton(HWND hDlg, bool can_delete)
+{
+   HWND hDelete = GetDlgItem(hDlg, IDC_DELETENEWS);
+   RECT delete_rect;
+
+   if (can_delete)
+   {
+      ShowWindow(hDelete, SW_SHOW);
+      return;
+   }
+
+   // Delete stays hidden, so move Close into its slot to close the gap
+   GetWindowRect(hDelete, &delete_rect);
+   MapWindowPoints(HWND_DESKTOP, hDlg, (POINT *)&delete_rect, 2);
+   SetWindowPos(GetDlgItem(hDlg, IDOK), NULL, delete_rect.left, delete_rect.top, 0, 0,
+                SWP_NOSIZE | SWP_NOZORDER);
 }
 /****************************************************************************/
 /*

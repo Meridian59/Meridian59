@@ -1268,7 +1268,16 @@ messages:
          
          return;
       }
-      
+
+      if liClient_cmd = BP_DELETE_ARTICLE
+      {
+         iNid = Nth(client_msg,2);
+         iNum = Nth(client_msg,3);
+         Send(self,@UserDeleteNewsArticle,#nid=iNid,#num=iNum);
+
+         return;
+      }
+
       if liClient_cmd = BP_REQ_ARTICLES
       {
          iNid = Nth(client_msg,2);
@@ -4312,12 +4321,20 @@ messages:
 
    SendLookNews(what = $)
    {
+      local iPermission = Send(what,@GetNewsPermission,#what=self);
+
       if pbLogged_on
-         AND (Send(what,@GetNewsPermission,#what=self) & NEWS_PERMISSION_READ)
+         AND (iPermission & NEWS_PERMISSION_READ)
       {
+         % Deletion is a moderation power tied to the user, so it's added here
+         if IsClass(self,&Admin)
+         {
+            iPermission = iPermission | NEWS_PERMISSION_DELETE;
+         }
+
          AddPacket(1,BP_LOOK_NEWSGROUP);
          AddPacket(2,Send(what,@GetNewsNum));
-         AddPacket(1,Send(what,@GetNewsPermission,#what=self));
+         AddPacket(1,iPermission);
 
          Send(self,@ToCliObject,#what=what);
          Send(what,@ShowDesc);
@@ -5958,6 +5975,43 @@ messages:
       if (Send(oNews,@GetNewsPermission,#what=self) & NEWS_PERMISSION_WRITE)
       {
          Send(oNews,@PostNews,#what=self,#title=title,#body=body);
+      }
+
+      return;
+   }
+
+   UserDeleteNewsArticle(nid = $,num = $)
+   {
+      % Re-check that the user is authorized to delete articles
+      if NOT IsClass(self,&Admin)
+      {
+         Debug("ALERT! Non-Admin",Send(self,@GetTrueName),self,
+               "tried to delete news article",num,"from nid",nid);
+
+         return;
+      }
+
+      local oNews = Send(SYS,@FindNewsByNum,#num=nid);
+      if oNews = $
+      {
+         Debug("Can't find newsgroup id",nid);
+
+         return;
+      }
+
+      % Need to be in same room as news globe
+      if (NOT Send(poOwner, @ContainsNewsID, #nid = Send(oNews, @GetNewsNum)))
+      {
+         Debug("Client request for deleting news from another room, user = ",
+               Send(self,@GetName));
+
+         return;
+      }
+
+      if Send(oNews,@DeletePost,#number=num)
+      {
+         Debug(Send(self,@GetTrueName),"deleted news article",num,
+               "from nid",nid);
       }
 
       return;

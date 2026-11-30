@@ -624,8 +624,8 @@ messages:
    "Returns FALSE if criteria not met, otherwise calls completion criteria "
    "met to award prize/penalty."
    {
-      local lQuesters, iDistance, iType, oQuester, bOnQuest,
-            iNumber, lMonster, oMonster, bFound;
+      local lQuesters, iDistance, iType, oQuester, bOnQuest, iNumber,
+            lMonster, oMonster, bFound;
 
       % if the player isn't on this quest, bail out here
       if piStatus <> QN_STATUS_WAITING_FOR_PLAYERS

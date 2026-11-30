@@ -4327,7 +4327,7 @@ messages:
          AND (iPermission & NEWS_PERMISSION_READ)
       {
          % Deletion is a moderation power tied to the user, so it's added here
-         if IsClass(self,&DM)
+         if IsClass(self,&Admin)
          {
             iPermission = iPermission | NEWS_PERMISSION_DELETE;
          }
@@ -5983,9 +5983,9 @@ messages:
    UserDeleteNewsArticle(nid = $,num = $)
    {
       % Re-check that the user is authorized to delete articles
-      if NOT IsClass(self,&DM)
+      if NOT IsClass(self,&Admin)
       {
-         Debug("ALERT! Non-DM",Send(self,@GetTrueName),self,
+         Debug("ALERT! Non-Admin",Send(self,@GetTrueName),self,
                "tried to delete news article",num,"from nid",nid);
 
          return;

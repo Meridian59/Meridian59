@@ -48,6 +48,9 @@ classvars:
    viChance_To_Increase = 30
    viFlash = FLASH_GOOD_SELF
 
+   vrAlreadyEnchanted = shadowform_already_enchanted
+   vrEnchantment_On = shadowform_on
+
 properties:
 
 messages:

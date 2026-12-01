@@ -38,7 +38,7 @@ classvars:
    vrAlreadyEnchanted = Cloak_already_enchanted_rsc
    vrEnchantment_On = Cloak_On_rsc
    vrEnchantment_Off = Cloak_Off_rsc
-   vrSucceed = Cloak_Succeed_rsc
+   vrSuccess = Cloak_Succeed_rsc
 
    viSpell_num = SID_CLOAK
    viSchool = SS_QOR

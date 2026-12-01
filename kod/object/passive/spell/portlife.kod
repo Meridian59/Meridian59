@@ -15,13 +15,13 @@ constants:
 
 resources:
 
-   portaloflife_cast_rsc = "You feel more confident that %s%s will find %s way back."
    portaloflife_name_rsc = "portal of life"
    portaloflife_icon_rsc = irasdead.bgf
    portaloflife_desc_rsc = \
       "Creates a portal for your fallen comrades to enter and return from the "
       "underworld back to their physical body.  If formed in time the portal can lessen the shock of death.  "
       "Requires emeralds and polished seraphym to cast."
+   portaloflife_cast_rsc = "You feel more confident that %s%s will find %s way back."
 
    portaloflife_spell_intro = \
       "Shal'ille Level 6: Creates a portal for your fallen comrades to enter "
@@ -45,6 +45,7 @@ classvars:
    viChance_To_Increase = 25
 
    vrSucceed_wav = portaloflife_sound
+   vrSuccess = portaloflife_cast_rsc
 
 properties:
 
@@ -98,6 +99,10 @@ messages:
       iDeathCost = send(self,@GetDeathCost,#DearlyDeparted=oDearlyDeparted,
                         #TimeOfDeath=Send(oCorpse,@GetTimeOfDeath),#iSpellpower=iSpellpower);
       send(oDearlyDeparted,@SetDeathCost,#DeathCost=iDeathCost);
+      Send(who,@MsgSendUser,#message_rsc=portaloflife_cast_rsc,
+                        #parm1=Send(oDearlyDeparted,@GetDef),
+                        #parm2=Send(oDearlyDeparted,@GetName),
+                        #parm3=Send(oDearlyDeparted,@GetHisHer));
 
       propagate;
    }

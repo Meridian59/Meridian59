@@ -26,7 +26,7 @@ resources:
    shadowform_already_enchanted = "You already have shadow form."
    shadowform_already_affected = "The shadows refuse to hide what you wish."
 
-   shadowform_on = "You melt into your shadow."
+   shadowform_on = "Your form fades into a shadowy silhouette."
    shadowform_off = "You fade back to your own colors."
 
    shadowform_wave_rsc = shadI11m.wav

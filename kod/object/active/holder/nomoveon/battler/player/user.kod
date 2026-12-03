@@ -51,12 +51,12 @@ constants:
    %  in move.c, which is 2.5 squares a second, and runs twice that. Kod has
    %  no fractions, so 2.5 is written as 5 / 2. Update these if the client's
    %  movement speed changes.
-   WALK_FINE_UNITS_PER_SECOND = (FINENESS * 5) / 2             % 160
-   RUN_FINE_UNITS_PER_SECOND = WALK_FINE_UNITS_PER_SECOND * 2  % 320
+   WALK_FINE_UNITS_PER_SECOND = (FINENESS * 5) / 2             % 160 fine units per second
+   RUN_FINE_UNITS_PER_SECOND = WALK_FINE_UNITS_PER_SECOND * 2  % 320 fine units per second
 
    % A move faster than halfway between walking and running counts as running.
    %  Halfway leaves room for timing jitter in both directions.
-   RUN_THRESHOLD_FINE_UNITS_PER_SECOND = (WALK_FINE_UNITS_PER_SECOND + RUN_FINE_UNITS_PER_SECOND) / 2  % 240
+   RUN_THRESHOLD_FINE_UNITS_PER_SECOND = (WALK_FINE_UNITS_PER_SECOND + RUN_FINE_UNITS_PER_SECOND) / 2  % 240 fine units per second
 
    % Coordinate changes are clamped to this before squaring so a forged
    %  position can't overflow kod integers. It only needs to be far larger

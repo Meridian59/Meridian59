@@ -1135,14 +1135,15 @@
    OUTDOORS_9 = 9
    OUTDOORS_10 = 10
 
+   % Time period options
+   TIME_PERIOD_DAY = 1
+   TIME_PERIOD_NIGHT = 2
+   TIME_PERIOD_DUSK = 3
+   TIME_PERIOD_DAWN = 4
+
    % Weather options
-   WEATHER_DAY = 1
-   WEATHER_NIGHT = 2
-   WEATHER_DAY_STORMY = 3
-   WEATHER_DUSK = 4
-   WEATHER_DUSK_STORMY = 5
-   WEATHER_DAWN = 6
-   WEATHER_DAWN_STORMY = 7
+   WEATHER_CLEAR = 1
+   WEATHER_CLOUDY = 2
 
    % Trees (linked to group numbers in the tree top/bottom .bgf)
    TREE_OAK = 1

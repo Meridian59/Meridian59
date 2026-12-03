@@ -46,6 +46,23 @@ constants:
    USER_WALKING_SPEED = 18
    USER_RUNNING_SPEED = 36
 
+   % How far a player moves per second, in fine units (FINENESS per square).
+   %  The client walks a quarter square (MOVEUNITS) every 100 ms (MOVE_DELAY)
+   %  in move.c, which is 2.5 squares a second, and runs twice that. Kod has
+   %  no fractions, so 2.5 is written as 5 / 2. Update these if the client's
+   %  movement speed changes.
+   WALK_FINE_UNITS_PER_SECOND = (FINENESS * 5) / 2             % 160
+   RUN_FINE_UNITS_PER_SECOND = WALK_FINE_UNITS_PER_SECOND * 2  % 320
+
+   % A move faster than halfway between walking and running counts as running.
+   %  Halfway leaves room for timing jitter in both directions.
+   RUN_THRESHOLD_FINE_UNITS_PER_SECOND = (WALK_FINE_UNITS_PER_SECOND + RUN_FINE_UNITS_PER_SECOND) / 2  % 240
+
+   % Coordinate changes are clamped to this before squaring so a forged
+   %  position can't overflow kod integers. It only needs to be far larger
+   %  than any real move.
+   MAX_MOVE_DELTA = 4096
+
    % How many packets incoming per second do we allow?
    INCOMING_PACKET_THROTTLE = 5
 
@@ -347,6 +364,13 @@ properties:
 
    piLastMoveUpdateTime = 0
    piMovesCounter = 0
+
+   % How far, in fine units, this player may still move. Time passing adds
+   %  to it and moving spends it, up to GetMaxMovementBudget. There's headroom
+   %  to absorb move reports delayed by lag and the server clock counting only
+   %  whole seconds.
+   piMovementBudget = 0
+
    piNumberOfMovesPerSecond = 0
    piMoveOldRow = 0
    piMoveOldCol = 0
@@ -2226,9 +2250,11 @@ messages:
 
       Send(self,@LoadMailNews);
 
-      % Count right now as the last time we moved.
+      % Count right now as the last time we moved. No time has been earned
+      %  yet, so start with a full movement budget.
       piLastMoveUpdateTime = GetTime();
       piMovesCounter = 0;
+      piMovementBudget = Send(self,@GetMaxMovementBudget);
 
       propagate;
    }
@@ -2913,11 +2939,20 @@ messages:
       return;
    }
 
+   GetMaxMovementBudget()
+   "Returns the most a player's movement budget can hold, in fine units: "
+   "the server's movement budget setting, in seconds of running."
+   {
+      return RUN_FINE_UNITS_PER_SECOND
+             * Send(Send(SYS,@GetSettings),@GetMovementBudgetSeconds);
+   }
+
    UserMove(new_row = 1, new_col = 1,
             fine_row = FINENESS/2, fine_col = FINENESS/2, speed = 0)
    {
       local iCurrentTime, iDelta, iExertion, iHasteLevel,
-            iSquaredDistance, iNewRow, iNewCol, iNewRoom, iChanceTurn, iAngle;
+            iSquaredDistance, iNewRow, iNewCol, iNewRoom, iChanceTurn, iAngle,
+            iRowChange, iColChange, iDistance, iSpeed, iEarnRate;
 
       % NEW Speedhack detection!
       % How this works:
@@ -2957,7 +2992,78 @@ messages:
          piMovesCounter = 0;
       }
 
-      if speed > USER_WALKING_SPEED
+      % Running is judged from the distance covered since the last move,
+      %  because the server can't verify the speed the client reports.
+      iRowChange = Bound((new_row * FINENESS + fine_row)
+                         - (piRow * FINENESS + piFine_row),
+                         -MAX_MOVE_DELTA,MAX_MOVE_DELTA);
+      iColChange = Bound((new_col * FINENESS + fine_col)
+                         - (piCol * FINENESS + piFine_col),
+                         -MAX_MOVE_DELTA,MAX_MOVE_DELTA);
+
+      % Straight-line distance, so a diagonal move counts the same as one
+      %  along a row or column.
+      iDistance = Sqrt(iRowChange * iRowChange + iColChange * iColChange);
+
+      % Earn budget for the time since the last move: running pace if the
+      %  client reports running and has the vigor to run, walking pace
+      %  otherwise.
+      if speed >= USER_RUNNING_SPEED
+         AND Send(self,@GetVigor) >= VIGOR_RUN_THRESHOLD
+      {
+         iEarnRate = RUN_FINE_UNITS_PER_SECOND;
+      }
+      else
+      {
+         iEarnRate = WALK_FINE_UNITS_PER_SECOND;
+      }
+
+      % Add the earned distance (pace times seconds since the last move), then
+      %  keep the budget between empty and full. The seconds are capped at
+      %  an hour: that's already far more than a full budget, and without a
+      %  cap, a player idle for days would earn a number too large for kod integers.
+      piMovementBudget = Bound(piMovementBudget
+                               + iEarnRate * Bound(iDelta,0,60 * 60),
+                               0,Send(self,@GetMaxMovementBudget));
+
+      if iDistance > piMovementBudget
+      {
+         if piCheaterLogs < MAX_LOGGED_THRESHOLD
+         {
+            piCheaterLogs = piCheaterLogs + 1;
+            Debug("ALERT!",Send(self,@GetTrueName),self,"moved",iDistance,
+                  "fine units with a movement budget of",piMovementBudget);
+         }
+
+         % Moves over budget are always logged, but only refused when an
+         %  admin enables it.
+         if Send(Send(SYS,@GetSettings),@MovementBudgetEnabled)
+         {
+            Send(SYS,@UtilGoNearSquare,#what=self,#where=poOwner,
+                 #new_row=piRow,#new_col=piCol,
+                 #fine_row=piFine_row,#fine_col=piFine_col,
+                 #new_angle=Send(self,@GetAngle));
+
+            return;
+         }
+      }
+
+      piMovementBudget = Bound(piMovementBudget - iDistance,0,$);
+
+      % A move's vigor cost is always at least walking, whatever speed is reported.
+      iSpeed = Bound(speed,USER_WALKING_SPEED,USER_RUNNING_SPEED);
+
+      % The move counts as running if its pace (distance divided by seconds
+      %  since the last move) is over the threshold. When lag delays several
+      %  moves and they arrive together, the later ones show zero seconds
+      %  even though each covers about a second of travel, so count at least
+      %  one second. That also avoids dividing by zero.
+      if iDistance / Bound(iDelta,1,$) > RUN_THRESHOLD_FINE_UNITS_PER_SECOND
+      {
+         iSpeed = USER_RUNNING_SPEED;
+      }
+
+      if iSpeed > USER_WALKING_SPEED
       {
          if Send(self,@GetVigor) < VIGOR_RUN_THRESHOLD
          {
@@ -3013,27 +3119,27 @@ messages:
          }
       }
 
-      % Only drain vigor once per second, unless the moves counter indicates
-      %  we could be speedhacking.
-      if piLastMoveUpdateTime <> iCurrentTime
-         AND piMovesCounter < 0
+      % Reduce speed value to old value, 5/6ths current value, then
+      %  square it. This is the cost of one second of movement.
+      iExertion = (iSpeed * 5)/6;
+      iExertion = iExertion * iExertion;
+      iExertion = EXERTION_PER_MOVE * iExertion;
+
+      % Charge for the ground covered, not once per report, so the cost
+      %  doesn't depend on how often the client reports its position. The
+      %  divisor is how far a player moves in one second at this speed.
+      iExertion = (iExertion * iDistance)
+                  / ((WALK_FINE_UNITS_PER_SECOND * iSpeed) / USER_WALKING_SPEED);
+
+      if Send(self,@CheckPlayerFlag,#flag=PFLAG2_HASTED,#flagset=2)
       {
-         % Reduce speed value to old value, 5/6ths current value, then
-         %  square it.
-         iExertion = (speed * 5)/6;
-         iExertion = iExertion * iExertion;
-         iExertion = EXERTION_PER_MOVE * iExertion;
-         
-         if Send(self,@CheckPlayerFlag,#flag=PFLAG2_HASTED,#flagset=2)
-         {
-            iHasteLevel = Send(self,@GetEnchantedState,
-                               #what=Send(SYS,@FindSpellByNum,#num=SID_HASTE));
+         iHasteLevel = Send(self,@GetEnchantedState,
+                            #what=Send(SYS,@FindSpellByNum,#num=SID_HASTE));
 
-            iExertion = (iExertion * (100 - iHasteLevel)) / 100;
-         }
-
-         Send(self,@AddExertion,#amount=iExertion);
+         iExertion = (iExertion * (100 - iHasteLevel)) / 100;
       }
+
+      Send(self,@AddExertion,#amount=iExertion);
 
       % Teleport detection!
       % How this works:
@@ -6151,9 +6257,11 @@ messages:
       old = $;
       Send(self,@CancelIfOffer);
 
-      % Count right now as the last time we moved.
+      % Count right now as the last time we moved. No time has been earned
+      %  yet, so start with a full movement budget.
       piLastMoveUpdateTime = GetTime();
       piMovesCounter = 0;
+      piMovementBudget = Send(self,@GetMaxMovementBudget);
       
       % This is here because it has to be done before poOwner is changed.
 
@@ -7807,6 +7915,7 @@ messages:
       %  people unable to post for a while.
       piTimeNewsPosted = 0;
       piLastMoveUpdateTime = GetTime();
+      piMovementBudget = Send(self,@GetMaxMovementBudget);
 
       % Eliminate logoff penalty time.  Just easier this way.
       piLogoffPenaltyTime = 0;

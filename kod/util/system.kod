@@ -280,7 +280,11 @@ properties:
    % outdoor brightness level (0-100), updated hourly
    piBrightness
 
+   % Time of the day, which is recalculated every game hour.
+   % Rooms use it to determine which skybox to show.
    piTimePeriod
+
+   % Server-wide weather
    piWeather = WEATHER_CLEAR
 
    poLibrary = $
@@ -3604,12 +3608,12 @@ messages:
       return;
    }
 
-   SetGlobalWeather(what = $)
+   SetGlobalWeather(iWeather = $)
    "Directly sets the weather and updates every room"
    {
-      if piWeather <> what
+      if piWeather <> iWeather
       {
-         piWeather = what;
+         piWeather = iWeather;
 
          local oRoom;
          for oRoom in plRooms
@@ -3622,7 +3626,7 @@ messages:
    }
 
    NewGameHour()
-   "Recalculates the light and weather, based on piHour"
+   "Recalculates the light and time period, based on piHour"
    {
       local i,iLight_hour;
 

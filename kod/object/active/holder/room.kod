@@ -59,10 +59,10 @@ resources:
    background_morning_sky = 2skyc.bgf
    background_night_sky = 2skyd.bgf
 
-   background_stormy_afternoon_sky = 3sky.bgf
-   background_stormy_evening_sky = 3skyb.bgf
-   background_stormy_morning_sky = 3skyc.bgf
-   background_stormy_night_sky = 3skyd.bgf
+   background_cloudy_afternoon_sky = 3sky.bgf
+   background_cloudy_evening_sky = 3skyb.bgf
+   background_cloudy_morning_sky = 3skyc.bgf
+   background_cloudy_night_sky = 3skyd.bgf
 
    door_open_sound = doropen1.ogg
    door_close_sound = dorclose.ogg
@@ -1526,7 +1526,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_afternoon_sky;
+            prBackground = background_cloudy_afternoon_sky;
          }
       }
 
@@ -1538,7 +1538,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_evening_sky;
+            prBackground = background_cloudy_evening_sky;
          }
       }
 
@@ -1550,7 +1550,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_morning_sky;
+            prBackground = background_cloudy_morning_sky;
          }
       }
 
@@ -1562,7 +1562,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_night_sky;
+            prBackground = background_cloudy_night_sky;
          }
       }
 
@@ -1588,7 +1588,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_afternoon_sky;
+            prBackground = background_cloudy_afternoon_sky;
          }
       }
 
@@ -1600,7 +1600,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_evening_sky;
+            prBackground = background_cloudy_evening_sky;
          }
       }
 
@@ -1612,7 +1612,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_morning_sky;
+            prBackground = background_cloudy_morning_sky;
          }
       }
 
@@ -1624,7 +1624,7 @@ messages:
          }
          if iWeather = WEATHER_CLOUDY
          {
-            prBackground = background_stormy_night_sky;
+            prBackground = background_cloudy_night_sky;
          }
       }
 

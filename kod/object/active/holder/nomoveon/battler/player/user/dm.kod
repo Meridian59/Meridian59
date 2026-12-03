@@ -1222,7 +1222,7 @@ messages:
          return;
       }
 
-	  % Commands to immediately set server weather.
+      % Commands to immediately set server weather.
       if StringEqual(string,"weather clear")
       {
          Send(SYS,@SetGlobalWeather,#what=WEATHER_CLEAR);

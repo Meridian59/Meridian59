@@ -3605,10 +3605,19 @@ messages:
    }
 
    SetGlobalWeather(what = $)
-   "Directly sets the weather in the world"
+   "Directly sets the weather and updates every room"
    {
-      piWeather = what;
-      Send(self, @RecalcLightAndWeather);
+      if piWeather <> what
+      {
+         piWeather = what;
+
+         local oRoom;
+         for oRoom in plRooms
+         {
+            Send(oRoom,@RecalcLightAndWeather);
+         }
+      }
+
       return;
    }
 

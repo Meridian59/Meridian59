@@ -164,6 +164,7 @@ config_table_type config_table[] =
 { CONSOLE_GROUP,          false, "[Console]",     CONFIG_GROUP, "" },
 { CONSOLE_ADMINISTRATOR,  false, "Administrator", CONFIG_STR,   "Administrator" },
 { CONSOLE_CAPTION,        false, "Caption",       CONFIG_STR,   "BlakSton Server" },
+{ CONSOLE_WINDOW_PLACEMENT, true, "WindowPlacement", CONFIG_STR, "" },
 
 { RIGHTS_GROUP,           false, "[Rights]",      CONFIG_GROUP, "" },
 { RIGHTS_GOROOM,          true, "GoRoom",        CONFIG_INT,   "2" },

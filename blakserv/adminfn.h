@@ -16,6 +16,10 @@
 void SendSessionAdminText(int session_id,const char *fmt,...);
 void TryAdminCommand(int session_id,char *admin_command);
 
+/*
+* Rewrites the configuration file from the current settings.
+*/
+bool SaveConfiguration(void);
 
 void AdminDeleteEachUserObject(user_node *u);
 

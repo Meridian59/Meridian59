@@ -977,7 +977,10 @@ static void InterfaceSavePlacement(void)
 		return;
 
 	SetConfigStr(CONSOLE_WINDOW_PLACEMENT, buf);
-	SaveConfigSetting(CONSOLE_WINDOW_PLACEMENT);
+
+	EnterServerLock();
+	SaveConfiguration();
+	LeaveServerLock();
 }
 
 /*

@@ -1073,14 +1073,13 @@ void AdminSaveGame(int session_id,admin_parm_type parms[],
 
 /* data for ForEachConfigNode */
 static FILE *configfile;
-void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
-                            int num_blak_parm,parm_node blak_parm[])
-{
 
+bool SaveConfiguration(void)
+{
 	if ((configfile = fopen(CONFIG_FILE,"wt")) == NULL)
 	{
-		eprintf("AdminSaveConfiguration can't open %s to save config.\n",CONFIG_FILE);
-		return;
+		eprintf("SaveConfiguration can't open %s to save config.\n",CONFIG_FILE);
+		return false;
 	}
 
 	fprintf(configfile,"# %s\n",BlakServLongVersionString());
@@ -1088,17 +1087,20 @@ void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
           TimeStr(GetTime()).c_str());
 	fprintf(configfile,"# -------------------------------------------\n");
 
-
 	ForEachConfigNode(AdminSaveOneConfigNode);
-	fclose(configfile);
+	
+	return fclose(configfile) == 0;
+}
 
-	aprintf("Configuration saved.\n");
+void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
+                            int num_blak_parm,parm_node blak_parm[])
+{
+	if (SaveConfiguration())
+		aprintf("Configuration saved.\n");
 }
 
 void AdminSaveOneConfigNode(config_node *c,const char *config_name,const char *default_str)
 {
-	std::string line;
-
 	/* print out non-default config data */
 	switch (c->config_type)
 	{
@@ -1106,27 +1108,46 @@ void AdminSaveOneConfigNode(config_node *c,const char *config_name,const char *d
 		fprintf(configfile,"\n");
 		fprintf(configfile,"%-20s ",config_name);
 		fprintf(configfile,"\n");
-		return;
+		break;
 	case CONFIG_STR :
-	case CONFIG_PATH :
-		if (strcmp(c->config_str_value,default_str) == 0)
-			return;
+		if (strcmp(c->config_str_value,default_str) != 0)
+		{
+			fprintf(configfile,"%-20s ",config_name);
+			if (strchr(c->config_str_value,' ') != NULL)
+				fprintf(configfile,"<%s>\n",c->config_str_value);
+			else
+				fprintf(configfile,"%s\n",c->config_str_value);
+		}
 		break;
 	case CONFIG_INT :
-		if (atoi(default_str) == c->config_int_value)
-			return;
+		if (atoi(default_str) != c->config_int_value)
+		{
+			fprintf(configfile,"%-20s ",config_name);
+			fprintf(configfile,"%i\n",c->config_int_value);
+		}
+		break;
+	case CONFIG_PATH :
+		if (strcmp(c->config_str_value,default_str) != 0)
+		{
+			fprintf(configfile,"%-20s ",config_name);
+			fprintf(configfile,"%s\n",c->config_str_value);
+		}
 		break;
 	case CONFIG_BOOL :
-		if (!((stricmp(default_str,"Yes") == 0) ^ c->config_int_value))
-			return;
+		if ((stricmp(default_str,"Yes") == 0) ^ c->config_int_value)
+		{
+			fprintf(configfile,"%-20s ",config_name);
+			if (c->config_int_value != false)
+				fprintf(configfile,"Yes\n");
+			else
+				fprintf(configfile,"No\n");
+		}
+		break;
+	default :
+		fprintf(configfile,"%-20s ",config_name);
+		fprintf(configfile,"# Unknown type\n");
 		break;
 	}
-
-	line = FormatConfigLine(c,config_name);
-	if (line.empty())
-		fprintf(configfile,"%-20s # Unknown type\n",config_name);
-	else
-		fprintf(configfile,"%s\n",line.c_str());
 }
 
 static int admin_who_count;

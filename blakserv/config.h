@@ -147,8 +147,6 @@ int GetConfigIDByGroupAndName(char *group,char *name);
 void SetConfigInt(int config_id,int new_value);
 void SetConfigBool(int config_id,bool new_value);
 void SetConfigStr(int config_id,char *new_value);
-std::string FormatConfigLine(config_node *c,const char *config_name);
-void SaveConfigSetting(int config_id);
 
 void LoadConfig(void);
 

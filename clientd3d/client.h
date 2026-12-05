@@ -150,6 +150,7 @@ M59EXPORT void _cdecl dprintf(const char *fmt,...);
 #include "say.h"
 #include "statstrt.h"
 #include "effect.h"
+#include "screenshot.h"
 #include "download.h"
 #include "select.h"
 #include "logoff.h"

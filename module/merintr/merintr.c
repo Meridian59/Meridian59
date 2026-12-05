@@ -317,6 +317,7 @@ static TypedCommand commands[] = {
 { "offer",       CommandOffer, },
 { "cast",        CommandCast, },
 { "map",         CommandMap, },
+{ "screenshot",  CommandScreenshot, },
 { "wave",        CommandWave, },
 { "point",       CommandPoint, },
 { "dance",       CommandDance, },

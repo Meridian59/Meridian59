@@ -435,6 +435,10 @@ void PerformAction(int action, const void *action_data)
       RequestAction(reinterpret_cast<std::intptr_t>(action_data));
       break;
 
+   case A_SCREENSHOT:
+      ScreenshotRequest();
+      break;
+
    case A_MAP:
      GraphicsToggleMap();
 

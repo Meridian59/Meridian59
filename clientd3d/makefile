@@ -100,6 +100,7 @@ OBJS = \
         $(OUTDIR)\ownerdrw.obj \
         $(OUTDIR)\util.obj \
         $(OUTDIR)\table.obj \
+        $(OUTDIR)\screenshot.obj \
         $(OUTDIR)\statterm.obj \
         $(OUTDIR)\statgame.obj \
         $(OUTDIR)\font.obj \

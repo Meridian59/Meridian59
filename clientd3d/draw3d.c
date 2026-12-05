@@ -337,6 +337,46 @@ void DrawViewTreatment()
    GdiFlush();
 }
 
+// Saves the view to a PNG if a screenshot was requested.
+static void CaptureRequestedView(const Draw3DParams *params)
+{
+   if (!ScreenshotTakeRequest())
+      return;
+
+   const int width = params->width;
+   const int height = params->height;
+
+   // Describe a 32-bit color bitmap the size of the view.
+   const BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER),
+                                          .biWidth = width,
+                                          .biHeight = -height,
+                                          .biPlanes = 1,
+                                          .biBitCount = 32,
+                                          .biCompression = BI_RGB}};
+
+   void *pBits = nullptr;
+   HBITMAP hBitmap = CreateDIBSection(gBufferDC, &info, DIB_RGB_COLORS, &pBits, nullptr, 0);
+   if (hBitmap == nullptr)
+   {
+      ScreenshotFailed();
+      return;
+   }
+
+   // Copy the view into the bitmap; Windows turns each palette number into a color as it copies.
+   HDC hDC = CreateCompatibleDC(gBufferDC);
+   HGDIOBJ hOldBitmap = SelectObject(hDC, hBitmap);
+   BitBlt(hDC, 0, 0, width, height, gBufferDC, 0, 0, SRCCOPY);
+
+   // Windows may still be copying in the background; wait for it before reading the pixels.
+   GdiFlush();
+
+   ScreenshotSave(static_cast<const BYTE *>(pBits), width, height, width * sizeof(RGBQUAD));
+
+   SelectObject(hDC, hOldBitmap);
+   DeleteDC(hDC);
+   DeleteObject(hBitmap);
+}
+
 /************************************************************************/
 void DrawRoom3D(room_type *room, Draw3DParams *params)
 {
@@ -369,6 +409,8 @@ void DrawRoom3D(room_type *room, Draw3DParams *params)
    t3=timeGetTime();
    StretchImage();   
    t4=timeGetTime();
+   // Capture before the corners are drawn, so they stay out of the screenshot.
+   CaptureRequestedView(params);
    //	Draw corner treatment.
    DrawViewTreatment();
    //	Copy offscreen buffer to screen.
@@ -786,6 +828,8 @@ void DrawMapAsView(room_type *room, Draw3DParams *params)
    DrawBSP(room, params, MAXX, false);
    MapDraw(gDC, bits, &area, room, width, FALSE);
    DrawPostOverlayEffects(room, params); // In case player blind or drunk
+   // Capture before the corners are drawn, so they stay out of the screenshot.
+   CaptureRequestedView(params);
    DrawViewTreatment();
    RecopyRoom3D( params->hdc, params->x, params->y, params->width, params->height,FALSE);
 }

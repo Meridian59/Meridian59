@@ -44,6 +44,7 @@ void CommandHappy(char *args);
 void CommandSad(char *args);
 void CommandWry(char *args);
 void CommandMap(char *args);
+void CommandScreenshot(char *args);
 void CommandPut(char *args);
 void CommandActivate(char *args);
 void CommandSuicid(char *args);

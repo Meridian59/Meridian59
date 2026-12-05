@@ -529,6 +529,12 @@ void CommandMap(char *args)
 {
    PerformAction(A_MAP, NULL);
 }
+
+// Asks for a screenshot of the room view.
+void CommandScreenshot(char *args)
+{
+   PerformAction(A_SCREENSHOT, nullptr);
+}
 /************************************************************************/
 /*
  * CommandPut: "put" command

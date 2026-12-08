@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <memory>
 #include <utility>
+#include <vector>
 
 // Folder screenshots are saved in, relative to the current directory.
 static constexpr char SCREENSHOT_DIR[] = "screenshots";
@@ -29,40 +30,16 @@ void ScreenshotRequest()
 //   pitch: the number of bytes from the start of one row to the start of the next.
 static bool WritePng(const char *pFilename, const BYTE *pPixels, int width, int height, int pitch)
 {
-   FILE *pFile = fopen(pFilename, "wb");
-   if (pFile == nullptr)
-      return false;
-
-   png_structp pPng = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
-   png_infop pInfo = (pPng != nullptr) ? png_create_info_struct(pPng) : nullptr;
-
-   // libpng reports an error by jumping back to this setjmp, so this branch also handles any error
-   // in the calls below.
-   if (pInfo == nullptr || setjmp(png_jmpbuf(pPng)))
-   {
-      png_destroy_write_struct(&pPng, &pInfo);
-      fclose(pFile);
-      return false;
-   }
-
-   png_init_io(pPng, pFile);
-   png_set_IHDR(pPng, pInfo, width, height, 8, PNG_COLOR_TYPE_RGB, PNG_INTERLACE_NONE,
-                PNG_COMPRESSION_TYPE_DEFAULT, PNG_FILTER_TYPE_DEFAULT);
-   png_write_info(pPng, pInfo);
-
-   // The pixels are stored blue, green, red, the reverse of a PNG's order.
-   png_set_bgr(pPng);
-   // Each pixel's fourth byte is dropped. Neither renderer leaves a real transparency value there
-   // (the software renderer's is always zero), so saving it would make the image see-through.
-   png_set_filler(pPng, 0, PNG_FILLER_AFTER);
-
-   // Rows can have padding at the end, so each one starts pitch bytes after the one before.
+   // The fourth byte isn't a real transparency value in either renderer, so it's dropped rather
+   // than saved, which would make the image see-through.
+   std::vector<BYTE> bgr(width * height * 3);
    for (int y = 0; y < height; y++)
-      png_write_row(pPng, pPixels + y * pitch);
+      for (int x = 0; x < width; x++)
+         memcpy(&bgr[(y * width + x) * 3], pPixels + y * pitch + x * 4, 3);
 
-   png_write_end(pPng, nullptr);
-   png_destroy_write_struct(&pPng, &pInfo);
-   return fclose(pFile) == 0;
+   png_image image = {.version = PNG_IMAGE_VERSION, .width = static_cast<png_uint_32>(width),
+                      .height = static_cast<png_uint_32>(height), .format = PNG_FORMAT_BGR};
+   return png_image_write_to_file(&image, pFilename, 0, bgr.data(), 0, nullptr) != 0;
 }
 
 // Saves the pixels, in the format WritePng takes, to a new file in the screenshots folder and tells

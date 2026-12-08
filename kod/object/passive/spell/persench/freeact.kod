@@ -53,7 +53,7 @@ classvars:
    vrAlreadyEnchanted = FreeAction_already_enchanted_rsc
    vrEnchantment_On = FreeAction_On_rsc
    vrEnchantment_Off = FreeAction_Off_rsc
-   vrSucceed = FreeAction_succeed_rsc
+   vrSuccess = FreeAction_succeed_rsc
 
    viSpell_num = SID_FREE_ACTION
    viSchool = SS_KRAANAN

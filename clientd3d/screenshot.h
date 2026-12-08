@@ -6,28 +6,23 @@
 //
 // Meridian is a registered trademark.
 //
-// Saves the room view to a PNG. A request is only recorded; whichever renderer is active captures
-// the view the next time it draws it. The image matches the screen, except that the decorative
-// corners are left out.
+// Screenshots of the 3D view, saved as PNG files in a "screenshots" folder under the current
+// directory.
 //
 #ifndef _SCREENSHOT_H
 #define _SCREENSHOT_H
 
-// Asks for the room view to be saved the next time it is drawn, and makes sure it is drawn.
+// Asks for a screenshot of the 3D view. It is saved the next time the view is drawn, which is
+// on the next frame.
 void ScreenshotRequest();
 
-// Returns true if a screenshot was requested, and clears the request. After a true result the
-// caller must capture the view.
-bool ScreenshotTakeRequest();
-
-// Writes an image to a new PNG in the screenshots folder, then tells the player the file's name,
-// or that it couldn't be written.
-//   pPixels: 4 bytes per pixel, in the order blue, green, red, unused, starting with the top row.
-//   width, height: the image size, in pixels.
-//   pitch: the number of bytes from the start of one row to the start of the next.
-void ScreenshotSave(const BYTE *pPixels, int width, int height, int pitch);
-
-// Tells the player that the view couldn't be captured.
-void ScreenshotFailed();
+// If a screenshot was requested, saves the view and tells the player the result; otherwise does
+// nothing.
+//   ScreenshotSaveFromDC: hdc holds the view, with its top left at (0, 0) and width by height
+//   pixels.
+//   ScreenshotSaveFromD3D: the view is in the Direct3D back buffer. width and height are the
+//   size the view is shown at in the window.
+void ScreenshotSaveFromDC(HDC hdc, int width, int height);
+void ScreenshotSaveFromD3D(int width, int height);
 
 #endif   /* #ifndef _SCREENSHOT_H */

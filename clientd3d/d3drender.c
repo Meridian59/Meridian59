@@ -6,7 +6,6 @@
 //
 // Meridian is a registered trademark.
 #include "client.h"
-#include <memory>
 
 static constexpr int TEX_CACHE_MAX_WALLMASK = 2000000;
 static constexpr int TEX_CACHE_MAX_EFFECT = 1000000;
@@ -135,84 +134,6 @@ static RECT GetScreenRect()
 {
 	// RECT struct is set in this order: Left -> Top -> Right -> Bottom
 	return {0, 0, gScreenWidth, gScreenHeight};
-}
-
-// Releases a Direct3D surface when it goes out of scope. Every surface Direct3D hands out must be
-// given back with Release(), or its graphics memory leaks. Holding surfaces in a SurfacePtr means
-// a function can return at any point and each surface it created so far is released for it.
-struct SurfaceReleaser
-{
-	void operator()(IDirect3DSurface9 *pSurface) const
-	{
-		pSurface->Release();
-	}
-};
-using SurfacePtr = std::unique_ptr<IDirect3DSurface9, SurfaceReleaser>;
-
-// Returns a copy of the hardware renderer's view that can be locked to read its pixels, or nullptr
-// if any step fails. The view is drawn into an off-screen image (the back buffer) whose size is
-// set by the renderer, not the window, and that image is stretched to fit the window when it is
-// shown. The copy is stretched the same way, so it matches what the player sees. viewWidth and
-// viewHeight are the size of the view in the window, in pixels.
-static SurfacePtr CopyView(int viewWidth, int viewHeight)
-{
-	IDirect3DSurface9 *pSurface = nullptr;
-
-	if (FAILED(gpD3DDevice->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &pSurface)))
-		return nullptr;
-
-	const SurfacePtr pBackBuffer(pSurface);
-
-	D3DSURFACE_DESC desc;
-
-	if (FAILED(pBackBuffer->GetDesc(&desc)))
-		return nullptr;
-
-	// With anti-aliasing on, the back buffer keeps several color samples for each pixel, and can't be
-	// read directly. Blend them into an ordinary image of the same size.
-	if (FAILED(gpD3DDevice->CreateRenderTarget(desc.Width, desc.Height, desc.Format,
-			D3DMULTISAMPLE_NONE, 0, FALSE, &pSurface, nullptr)))
-		return nullptr;
-
-	const SurfacePtr pResolved(pSurface);
-
-	if (FAILED(gpD3DDevice->StretchRect(pBackBuffer.get(), nullptr, pResolved.get(), nullptr, D3DTEXF_NONE)))
-		return nullptr;
-
-	// Stretch that image to the size of the view in the window. The result is made lockable so its
-	// pixels can be read; that can be slower on some graphics cards, which doesn't matter for a
-	// single image.
-	if (FAILED(gpD3DDevice->CreateRenderTarget(viewWidth, viewHeight, desc.Format,
-			D3DMULTISAMPLE_NONE, 0, TRUE, &pSurface, nullptr)))
-		return nullptr;
-
-	SurfacePtr pScaled(pSurface);
-
-	if (FAILED(gpD3DDevice->StretchRect(pResolved.get(), nullptr, pScaled.get(), nullptr, D3DTEXF_LINEAR)))
-		return nullptr;
-
-	return pScaled;
-}
-
-// Saves the view to a PNG if a screenshot was requested.
-static void CaptureRequestedView()
-{
-	if (!ScreenshotTakeRequest())
-		return;
-
-	const int viewWidth = gD3DRect.right - gD3DRect.left;
-	const int viewHeight = gD3DRect.bottom - gD3DRect.top;
-	const SurfacePtr pView = CopyView(viewWidth, viewHeight);
-	D3DLOCKED_RECT locked;
-
-	if (pView == nullptr || FAILED(pView->LockRect(&locked, nullptr, D3DLOCK_READONLY)))
-	{
-		ScreenshotFailed();
-		return;
-	}
-
-	ScreenshotSave(static_cast<const BYTE *>(locked.pBits), viewWidth, viewHeight, locked.Pitch);
-	pView->UnlockRect();
 }
 
 static void D3DRenderPoolInit(d3d_render_pool_new *pPool, int size, int packetSize)
@@ -950,8 +871,8 @@ void D3DRenderBegin(room_type *room, Draw3DParams *params)
 
 	long timeComplete = timeGetTime();
 	
-	// Capture before the corners are drawn, so they stay out of the screenshot.
-	CaptureRequestedView();
+	// Done before the corners are drawn, so they're left out of the screenshot.
+	ScreenshotSaveFromD3D(gD3DRect.right - gD3DRect.left, gD3DRect.bottom - gD3DRect.top);
 
 	// view elements (e.g. viewport corners)
 	D3DRender_SetColorStage(1, D3DTOP_DISABLE, 0, 0);

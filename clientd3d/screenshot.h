@@ -18,11 +18,11 @@ void ScreenshotRequest();
 
 // If a screenshot was requested, saves the view and tells the player the result; otherwise does
 // nothing.
-//   ScreenshotSaveFromDC: hdc holds the view, with its top left at (0, 0) and width by height
+//   ScreenshotSaveIfRequestedFromDC: hdc holds the view, with its top left at (0, 0) and width by height
 //   pixels.
-//   ScreenshotSaveFromD3D: the view is in the Direct3D back buffer. width and height are the
+//   ScreenshotSaveIfRequestedFromD3D: the view is in the Direct3D back buffer. width and height are the
 //   size the view is shown at in the window.
-void ScreenshotSaveFromDC(HDC hdc, int width, int height);
-void ScreenshotSaveFromD3D(int width, int height);
+void ScreenshotSaveIfRequestedFromDC(HDC hdc, int width, int height);
+void ScreenshotSaveIfRequestedFromD3D(int width, int height);
 
 #endif   /* #ifndef _SCREENSHOT_H */

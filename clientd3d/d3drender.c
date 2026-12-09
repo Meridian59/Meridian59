@@ -872,7 +872,7 @@ void D3DRenderBegin(room_type *room, Draw3DParams *params)
 	long timeComplete = timeGetTime();
 	
 	// Done before the corners are drawn, so they're left out of the screenshot.
-	ScreenshotSaveFromD3D(gD3DRect.right - gD3DRect.left, gD3DRect.bottom - gD3DRect.top);
+	ScreenshotSaveIfRequestedFromD3D(gD3DRect.right - gD3DRect.left, gD3DRect.bottom - gD3DRect.top);
 
 	// view elements (e.g. viewport corners)
 	D3DRender_SetColorStage(1, D3DTOP_DISABLE, 0, 0);

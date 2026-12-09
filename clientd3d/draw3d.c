@@ -370,7 +370,7 @@ void DrawRoom3D(room_type *room, Draw3DParams *params)
    StretchImage();   
    t4=timeGetTime();
    // Done before the corners are drawn, so they're left out of the screenshot.
-   ScreenshotSaveFromDC(gBufferDC, params->width, params->height);
+   ScreenshotSaveIfRequestedFromDC(gBufferDC, params->width, params->height);
    //	Draw corner treatment.
    DrawViewTreatment();
    //	Copy offscreen buffer to screen.
@@ -789,7 +789,7 @@ void DrawMapAsView(room_type *room, Draw3DParams *params)
    MapDraw(gDC, bits, &area, room, width, FALSE);
    DrawPostOverlayEffects(room, params); // In case player blind or drunk
    // Done before the corners are drawn, so they're left out of the screenshot.
-   ScreenshotSaveFromDC(gBufferDC, params->width, params->height);
+   ScreenshotSaveIfRequestedFromDC(gBufferDC, params->width, params->height);
    DrawViewTreatment();
    RecopyRoom3D( params->hdc, params->x, params->y, params->width, params->height,FALSE);
 }

@@ -7,8 +7,8 @@
 // Meridian is a registered trademark.
 #include "client.h"
 #include <filesystem>
+#include <format>
 #include <memory>
-#include <utility>
 #include <vector>
 
 // Folder screenshots are saved in, relative to the current directory.
@@ -16,6 +16,18 @@ static constexpr char SCREENSHOT_DIR[] = "screenshots";
 
 // Set when the player asks for a screenshot, and cleared when the view is next drawn.
 static bool gScreenshotRequested = false;
+
+// Releases a Direct3D surface when it goes out of scope. Every surface Direct3D hands out must be
+// given back with Release(), or its graphics memory leaks. Holding surfaces in a SurfacePtr means
+// a function can return at any point and each surface it created so far is released for it.
+struct SurfaceReleaser
+{
+   void operator()(IDirect3DSurface9 *pSurface) const
+   {
+      pSurface->Release();
+   }
+};
+using SurfacePtr = std::unique_ptr<IDirect3DSurface9, SurfaceReleaser>;
 
 void ScreenshotRequest()
 {
@@ -42,30 +54,29 @@ static bool WritePng(const char *pFilename, const BYTE *pPixels, int width, int 
    return png_image_write_to_file(&image, pFilename, 0, bgr.data(), 0, nullptr) != 0;
 }
 
-// Saves the pixels, in the format WritePng takes, to a new file in the screenshots folder and tells
-// the player the file's full path, or that it couldn't be written.
+// Saves the pixels to a new PNG file in the screenshots folder and tells the player the file's 
+// full path, or that it couldn't be written.
 static void SavePixels(const BYTE *pPixels, int width, int height, int pitch)
 {
-   // An error here is ignored: if the folder can't be made, writing the file fails and the player
-   // is told.
    std::error_code error;
-   std::filesystem::create_directory(SCREENSHOT_DIR, error);
 
-   // The file is named after the date and time, down to the millisecond, so screenshots never
-   // overwrite each other. The renderer's name is added so screenshots of the same spot from each
-   // renderer can be paired.
+   const std::filesystem::path screenshotsFolder = std::filesystem::absolute(SCREENSHOT_DIR, error);
+
+   std::filesystem::create_directory(screenshotsFolder, error);
+   if (error)
+   {
+      GameMessagePrintf(GetString(hInst, IDS_CANTWRITEFILE), screenshotsFolder.string().c_str());
+      return;
+   }
+
    const char *pRenderer = D3DRenderIsEnabled() ? "hardware" : "software";
    SYSTEMTIME time;
    GetLocalTime(&time);
-   char filename[MAX_PATH];
-   snprintf(filename, sizeof(filename), "%s\\%04d%02d%02d-%02d%02d%02d-%03d-%s.png", SCREENSHOT_DIR,
-            time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond,
-            time.wMilliseconds, pRenderer);
 
-   // The folder is relative to the current directory, which depends on how the client was started,
-   // so the player is shown the full path. If it can't be worked out, the relative one still works.
-   const std::filesystem::path fullPath = std::filesystem::absolute(filename, error);
-   const std::string fullName = error ? filename : fullPath.string();
+   const std::string filename = std::format("{:04}{:02}{:02}-{:02}{:02}{:02}-{:03}-{}.png",
+      time.wYear, time.wMonth, time.wDay, time.wHour, time.wMinute, time.wSecond,
+      time.wMilliseconds, pRenderer);
+   const std::string fullName = (screenshotsFolder / filename).string();
 
    if (WritePng(fullName.c_str(), pPixels, width, height, pitch))
       GameMessagePrintf(GetString(hInst, IDS_SCREENSHOTSAVED), fullName.c_str());
@@ -78,10 +89,12 @@ static void ReportFailure()
    GameMessage(GetString(hInst, IDS_SCREENSHOTFAILED));
 }
 
-void ScreenshotSaveFromDC(HDC hdc, int width, int height)
+void ScreenshotSaveIfRequestedFromDC(HDC hdc, int width, int height)
 {
-   if (!std::exchange(gScreenshotRequested, false))
+   if (!gScreenshotRequested)
       return;
+
+   gScreenshotRequested = false;
 
    // Describe a 32-bit color bitmap the size of the view.
    const BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER),
@@ -114,18 +127,6 @@ void ScreenshotSaveFromDC(HDC hdc, int width, int height)
    DeleteDC(hCopyDC);
    DeleteObject(hBitmap);
 }
-
-// Releases a Direct3D surface when it goes out of scope. Every surface Direct3D hands out must be
-// given back with Release(), or its graphics memory leaks. Holding surfaces in a SurfacePtr means
-// a function can return at any point and each surface it created so far is released for it.
-struct SurfaceReleaser
-{
-   void operator()(IDirect3DSurface9 *pSurface) const
-   {
-      pSurface->Release();
-   }
-};
-using SurfacePtr = std::unique_ptr<IDirect3DSurface9, SurfaceReleaser>;
 
 // Returns a copy of the hardware renderer's view, stretched to width by height pixels, that can be
 // locked to read its pixels, or nullptr if any step fails. The view is drawn into an off-screen
@@ -172,10 +173,12 @@ static SurfacePtr CopyD3DView(int width, int height)
    return pScaled;
 }
 
-void ScreenshotSaveFromD3D(int width, int height)
+void ScreenshotSaveIfRequestedFromD3D(int width, int height)
 {
-   if (!std::exchange(gScreenshotRequested, false))
+   if (!gScreenshotRequested)
       return;
+
+   gScreenshotRequested = false;
 
    const SurfacePtr pView = CopyD3DView(width, height);
    D3DLOCKED_RECT locked;

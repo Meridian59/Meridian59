@@ -156,6 +156,14 @@ properties:
    % it. When disabled, lights report as steady.
    pbFlickeringLightsEnabled = TRUE
 
+   % If enabled, a move farther than the player's movement budget allows is
+   %  refused and the player is put back where the server last had them.
+   pbMovementBudgetEnabled = FALSE
+
+   % How many seconds of running a player's movement budget can hold. Raise
+   %  it if players with lag show up in the over-budget logs.
+   piMovementBudgetSeconds = 5
+
 messages:
 
    Constructor(server_num = $)
@@ -371,6 +379,18 @@ messages:
    FlickeringLightsEnabled()
    {
       return pbFlickeringLightsEnabled;
+   }
+
+   MovementBudgetEnabled()
+   "Return TRUE if the server is enforcing movement budgets."
+   {
+      return pbMovementBudgetEnabled;
+   }
+
+   GetMovementBudgetSeconds()
+   "Return the number of seconds of movement budget the server allows."
+   {
+      return piMovementBudgetSeconds;
    }
 end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

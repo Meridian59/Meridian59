@@ -14,7 +14,7 @@
 
 #include "client.h"
 
-static const char notification_sound[] = "notification.ogg";
+static const char notification_sound[] = "notification.wav";
 
 static HWND hWhoDialog = NULL;        /* Non-null if Who dialog is up */
 

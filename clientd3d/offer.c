@@ -11,7 +11,7 @@
 
 #include "client.h"
 
-static const char notification_sound[] = "notification.ogg";
+static const char notification_sound[] = "notification.wav";
 
 static HWND hSendOfferDlg = NULL; /* Non-NULL if Send Offer dialog is up */
 static HWND hRcvOfferDlg = NULL;  /* Non-NULL if Receive Offer dialog is up */

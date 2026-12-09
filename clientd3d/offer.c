@@ -11,6 +11,8 @@
 
 #include "client.h"
 
+static const char notification_sound[] = "notification.ogg";
+
 static HWND hSendOfferDlg = NULL; /* Non-NULL if Send Offer dialog is up */
 static HWND hRcvOfferDlg = NULL;  /* Non-NULL if Receive Offer dialog is up */
 extern HWND hCurrentDlg;
@@ -395,6 +397,8 @@ void ReceiveOffer(ID obj_id, ID icon_res, ID name_res, list_type items)
    CreateDialogParam(hInst, MAKEINTRESOURCE(IDD_OFFERRECEIVE), 
 		     NULL, RcvOfferDialogProc, (LPARAM) &info);
    SetFocus(hwndFocus);
+
+   PlayWaveFile(hMain, notification_sound, MAX_VOLUME, 0, 0, 0, 0, 0, 0);
 }
 /************************************************************************/
 /*

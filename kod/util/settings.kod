@@ -115,7 +115,8 @@ properties:
    % Weather settings
    %
 
-   % Percent chance for weather to become cloudy.
+   % Percent chance for the weather to be cloudy.
+   % Rolls at the start of every in-game day, starting at midnight (hour 0).
    piCloudyChance = 20
 
    %

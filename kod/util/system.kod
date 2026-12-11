@@ -280,8 +280,8 @@ properties:
    % outdoor brightness level (0-100), updated hourly
    piBrightness
 
-   % Time of the day, which is recalculated every game hour.
-   % Rooms use it to determine which skybox to show.
+   % Time period of the day as a TIME_PERIOD_ constant (e.g. TIME_PERIOD_NIGHT).
+   % Recalculated every game hour.
    piTimePeriod
 
    % Server-wide weather

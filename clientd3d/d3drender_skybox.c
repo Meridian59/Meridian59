@@ -81,6 +81,11 @@ static const std::unordered_map<std::string, std::string> SKYBOX_ASSET_MAPPING =
 	{"night.bgf", "skyd.bsf"},
 	// Frenzy
 	{"redsky.bgf", "redsky.bsf"},
+	// Cloudy skies
+	{"3sky.bgf", "3skya.png"},
+	{"3skyb.bgf", "3skyb.png"},
+	{"3skyc.bgf", "3skyc.png"},
+	{"3skyd.bgf", "3skyd.png"},
 };
 
 /////////////////////

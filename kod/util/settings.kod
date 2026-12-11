@@ -112,6 +112,14 @@ properties:
    pbReportHotPlates = FALSE
 
    %
+   % Weather settings
+   %
+
+   % Percent chance for the weather to be cloudy.
+   % Rolls at the start of every in-game day, starting at midnight (hour 0).
+   piCloudyChance = 20
+
+   %
    % Miscellaneous
    %
 
@@ -311,6 +319,13 @@ messages:
       return pbReportHotPlates;
    }
 
+   %
+   % Weather
+   %
+   GetCloudyChance()
+   {
+      return piCloudyChance;
+   }
 
    %
    % Miscellaneous

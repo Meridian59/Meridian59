@@ -1222,6 +1222,18 @@ messages:
          return;
       }
 
+      % Commands to immediately set server weather.
+      if StringEqual(string,"weather clear")
+      {
+         Send(SYS,@SetGlobalWeather,#iWeather=WEATHER_CLEAR);
+         return;
+      }
+      if StringEqual(string,"weather cloudy")
+      {
+         Send(SYS,@SetGlobalWeather,#iWeather=WEATHER_CLOUDY);
+         return;
+      }
+
       if StringEqual(string,"restore time")
       {
          Send(SYS,@RecalcLightAndWeather);

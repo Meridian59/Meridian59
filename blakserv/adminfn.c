@@ -1073,14 +1073,13 @@ void AdminSaveGame(int session_id,admin_parm_type parms[],
 
 /* data for ForEachConfigNode */
 static FILE *configfile;
-void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
-                            int num_blak_parm,parm_node blak_parm[])
-{
 
+bool SaveConfiguration(void)
+{
 	if ((configfile = fopen(CONFIG_FILE,"wt")) == NULL)
 	{
-		eprintf("AdminSaveConfiguration can't open %s to save config.\n",CONFIG_FILE);
-		return;
+		eprintf("SaveConfiguration can't open %s to save config.\n",CONFIG_FILE);
+		return false;
 	}
 
 	fprintf(configfile,"# %s\n",BlakServLongVersionString());
@@ -1088,11 +1087,16 @@ void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
           TimeStr(GetTime()).c_str());
 	fprintf(configfile,"# -------------------------------------------\n");
 
-
 	ForEachConfigNode(AdminSaveOneConfigNode);
-	fclose(configfile);
+	
+	return fclose(configfile) == 0;
+}
 
-	aprintf("Configuration saved.\n");
+void AdminSaveConfiguration(int session_id,admin_parm_type parms[],
+                            int num_blak_parm,parm_node blak_parm[])
+{
+	if (SaveConfiguration())
+		aprintf("Configuration saved.\n");
 }
 
 void AdminSaveOneConfigNode(config_node *c,const char *config_name,const char *default_str)

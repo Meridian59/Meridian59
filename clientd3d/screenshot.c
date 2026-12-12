@@ -89,15 +89,15 @@ void ScreenshotSaveIfRequestedFromD3D(int width, int height)
    gScreenshotRequested = false;
 
    const SurfacePtr pView = CopyD3DView(width, height);
-   D3DLOCKED_RECT locked;
+   D3DLOCKED_RECT lockedRect;
 
-   if (pView == nullptr || FAILED(pView->LockRect(&locked, nullptr, D3DLOCK_READONLY)))
+   if (pView == nullptr || FAILED(pView->LockRect(&lockedRect, nullptr, D3DLOCK_READONLY)))
    {
       ReportFailure();
       return;
    }
 
-   SavePixels(static_cast<const BYTE *>(locked.pBits), width, height, locked.Pitch);
+   SavePixels(static_cast<const BYTE *>(lockedRect.pBits), width, height, lockedRect.Pitch);
    pView->UnlockRect();
 }
 

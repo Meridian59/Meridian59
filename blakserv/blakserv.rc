@@ -62,6 +62,7 @@ END
 // remains consistent on all systems.
 IDI_MAIN                ICON                    "meridian.ico"
 IDI_MERIDIAN            ICON                    "logo.ico"
+IDI_MAIN_LOCKED         ICON                    "meridian_locked.ico"
 
 /////////////////////////////////////////////////////////////////////////////
 //
@@ -80,7 +81,6 @@ STYLE DS_SETFONT | DS_3DLOOK | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_THICKFRAME |
 CLASS "blakserv"
 FONT 9, "Segoe UI"
 BEGIN
-    LTEXT           "",IDC_GAME_LOCKED,145,10,160,10
     CONTROL         "Tab1",IDC_TAB_MAIN,"SysTabControl32",0x0,0,21,335,202
 END
 

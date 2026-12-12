@@ -29,12 +29,76 @@ struct SurfaceReleaser
 };
 using SurfacePtr = std::unique_ptr<IDirect3DSurface9, SurfaceReleaser>;
 
+static bool WritePng(const char *pFilename, const BYTE *pPixels, int width, int height, int pitch);
+static void SavePixels(const BYTE *pPixels, int width, int height, int pitch);
+static void ReportFailure();
+static SurfacePtr CopyD3DView(int width, int height);
+
 void ScreenshotRequest()
 {
    gScreenshotRequested = true;
    // The view is only redrawn when something changes, so without this a request could wait until
    // something moved.
    RedrawAll();
+}
+
+void ScreenshotSaveIfRequestedFromDC(HDC hdc, int width, int height)
+{
+   if (!gScreenshotRequested)
+      return;
+
+   gScreenshotRequested = false;
+
+   // Describe a 32-bit color bitmap the size of the view.
+   const BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER),
+                                          .biWidth = width,
+                                          .biHeight = -height,
+                                          .biPlanes = 1,
+                                          .biBitCount = 32,
+                                          .biCompression = BI_RGB}};
+
+   void *pBits = nullptr;
+   HBITMAP hBitmap = CreateDIBSection(hdc, &info, DIB_RGB_COLORS, &pBits, nullptr, 0);
+   if (hBitmap == nullptr)
+   {
+      ReportFailure();
+      return;
+   }
+
+   // Copy the view into the bitmap. The software renderer's view is stored as palette numbers, and
+   // Windows turns each one into a color as it copies.
+   HDC hCopyDC = CreateCompatibleDC(hdc);
+   HGDIOBJ hOldBitmap = SelectObject(hCopyDC, hBitmap);
+   BitBlt(hCopyDC, 0, 0, width, height, hdc, 0, 0, SRCCOPY);
+
+   // Windows may still be copying in the background; wait for it before reading the pixels.
+   GdiFlush();
+
+   SavePixels(static_cast<const BYTE *>(pBits), width, height, width * sizeof(RGBQUAD));
+
+   SelectObject(hCopyDC, hOldBitmap);
+   DeleteDC(hCopyDC);
+   DeleteObject(hBitmap);
+}
+
+void ScreenshotSaveIfRequestedFromD3D(int width, int height)
+{
+   if (!gScreenshotRequested)
+      return;
+
+   gScreenshotRequested = false;
+
+   const SurfacePtr pView = CopyD3DView(width, height);
+   D3DLOCKED_RECT locked;
+
+   if (pView == nullptr || FAILED(pView->LockRect(&locked, nullptr, D3DLOCK_READONLY)))
+   {
+      ReportFailure();
+      return;
+   }
+
+   SavePixels(static_cast<const BYTE *>(locked.pBits), width, height, locked.Pitch);
+   pView->UnlockRect();
 }
 
 // Writes the pixels to a PNG file. Returns false if the file couldn't be written.
@@ -89,45 +153,6 @@ static void ReportFailure()
    GameMessage(GetString(hInst, IDS_SCREENSHOTFAILED));
 }
 
-void ScreenshotSaveIfRequestedFromDC(HDC hdc, int width, int height)
-{
-   if (!gScreenshotRequested)
-      return;
-
-   gScreenshotRequested = false;
-
-   // Describe a 32-bit color bitmap the size of the view.
-   const BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER),
-                                          .biWidth = width,
-                                          .biHeight = -height,
-                                          .biPlanes = 1,
-                                          .biBitCount = 32,
-                                          .biCompression = BI_RGB}};
-
-   void *pBits = nullptr;
-   HBITMAP hBitmap = CreateDIBSection(hdc, &info, DIB_RGB_COLORS, &pBits, nullptr, 0);
-   if (hBitmap == nullptr)
-   {
-      ReportFailure();
-      return;
-   }
-
-   // Copy the view into the bitmap. The software renderer's view is stored as palette numbers, and
-   // Windows turns each one into a color as it copies.
-   HDC hCopyDC = CreateCompatibleDC(hdc);
-   HGDIOBJ hOldBitmap = SelectObject(hCopyDC, hBitmap);
-   BitBlt(hCopyDC, 0, 0, width, height, hdc, 0, 0, SRCCOPY);
-
-   // Windows may still be copying in the background; wait for it before reading the pixels.
-   GdiFlush();
-
-   SavePixels(static_cast<const BYTE *>(pBits), width, height, width * sizeof(RGBQUAD));
-
-   SelectObject(hCopyDC, hOldBitmap);
-   DeleteDC(hCopyDC);
-   DeleteObject(hBitmap);
-}
-
 // Returns a copy of the hardware renderer's view, stretched to width by height pixels, that can be
 // locked to read its pixels, or nullptr if any step fails. The view is drawn into an off-screen
 // image (the back buffer) whose size is set by the renderer, not the window, and that image is
@@ -171,24 +196,4 @@ static SurfacePtr CopyD3DView(int width, int height)
       return nullptr;
 
    return pScaled;
-}
-
-void ScreenshotSaveIfRequestedFromD3D(int width, int height)
-{
-   if (!gScreenshotRequested)
-      return;
-
-   gScreenshotRequested = false;
-
-   const SurfacePtr pView = CopyD3DView(width, height);
-   D3DLOCKED_RECT locked;
-
-   if (pView == nullptr || FAILED(pView->LockRect(&locked, nullptr, D3DLOCK_READONLY)))
-   {
-      ReportFailure();
-      return;
-   }
-
-   SavePixels(static_cast<const BYTE *>(locked.pBits), width, height, locked.Pitch);
-   pView->UnlockRect();
 }

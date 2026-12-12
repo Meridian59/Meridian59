@@ -683,12 +683,14 @@ void InterfaceCreateTabControl(HWND hwnd)
     tie.iImage = -1; 
     tie.pszText = s;
 	
-    tie.pszText = const_cast<char *>("&Status");
+    tie.pszText = const_cast<char *>("Status");
     TabCtrl_InsertItem(hwndTab,0, &tie);
-    tie.pszText = const_cast<char *>("&Channels");
+    tie.pszText = const_cast<char *>("Channels");
     TabCtrl_InsertItem(hwndTab,1, &tie);
-    tie.pszText = const_cast<char *>("&Administration");
+    tie.pszText = const_cast<char *>("Administration");
     TabCtrl_InsertItem(hwndTab,2, &tie);
+
+    TabCtrl_SetMinTabWidth(hwndTab, 0);
 	
     tab_pages[0] = CreateDialog(hInst,MAKEINTRESOURCE(IDD_TAB_PAGE_STATUS),hwndTab,
 		InterfaceDialogTabPage);

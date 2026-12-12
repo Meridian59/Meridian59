@@ -23,6 +23,7 @@
 #define IDB_BITMAP_ANT                  118
 #define IDB_BITMAP1                     119
 #define IDB_BITMAP_ARCHETYPE            120
+#define IDI_MAIN_LOCKED                 122
 #define IDB_EXIT                        1000
 #define IDC_MEMORY_VALUE                1001
 #define IDC_PIC_ICON                    1002
@@ -31,7 +32,6 @@
 #define IDC_STARTED_VALUE               1005
 #define IDC_SPEED                       1006
 #define IDC_SPEED_VALUE                 1007
-#define IDC_GAME_LOCKED                 1008
 #define IDC_STATUS_BORDER               1009
 #define IDC_UP_TIME                     1009
 #define IDC_OBJECTS                     1010

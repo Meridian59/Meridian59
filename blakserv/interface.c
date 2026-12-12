@@ -29,6 +29,7 @@
 #include <richedit.h>
 #include <uxtheme.h>
 #include <span>
+#include <format>
 
 /* event sent to our interface when it should update numbers */
 #define WM_BLAK_NEW_INFO       (WM_APP + 0)
@@ -122,6 +123,8 @@ static RECT tab_margins; /* no bottom: the tab control ends at the status bar */
 static POINT min_window_size;
 static bool layout_ready = false;
 
+static HICON icon_large, icon_small, icon_locked_large, icon_locked_small;
+
 /* subclass admin edit window to get enter and tab keys */
 static WNDPROC lpfnDefAdminInputProc;
 static WNDPROC lpfnDefAdminResponseProc;
@@ -159,6 +162,8 @@ void InterfaceSave(void);
 void InterfaceReloadSystem(void);
 void CenterWindow(HWND hwnd, HWND hwndParent);
 static void InterfaceSetStatusParts(void);
+static void InterfaceUpdateTitle(void);
+static HICON InterfaceLoadIcon(int id, int cx_metric, int cy_metric);
 static void InterfaceInitLayout(void);
 static void InterfaceLayout(void);
 static void InterfaceSavePlacement(void);
@@ -222,10 +227,12 @@ void __cdecl InterfaceThread(void *unused)
 	main_class.cbWndExtra = DLGWINDOWEXTRA;
 	main_class.hInstance = hInst;
 	/* load large and small icons separately so each uses its native size from the .ico */
-	main_class.hIcon = (HICON) LoadImage(hInst,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,
-		GetSystemMetrics(SM_CXICON),GetSystemMetrics(SM_CYICON),LR_DEFAULTCOLOR);
-	main_class.hIconSm = (HICON) LoadImage(hInst,MAKEINTRESOURCE(IDI_MAIN),IMAGE_ICON,
-		GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_DEFAULTCOLOR);
+	icon_large = InterfaceLoadIcon(IDI_MAIN, SM_CXICON, SM_CYICON);
+	icon_small = InterfaceLoadIcon(IDI_MAIN, SM_CXSMICON, SM_CYSMICON);
+	icon_locked_large = InterfaceLoadIcon(IDI_MAIN_LOCKED, SM_CXICON, SM_CYICON);
+	icon_locked_small = InterfaceLoadIcon(IDI_MAIN_LOCKED, SM_CXSMICON, SM_CYSMICON);
+	main_class.hIcon = icon_large;
+	main_class.hIconSm = icon_small;
 	main_class.hCursor = NULL;
 	main_class.hbrBackground = GetSysColorBrush(COLOR_3DFACE);
 	main_class.lpszMenuName = NULL;
@@ -361,6 +368,7 @@ LRESULT WINAPI InterfaceWindowProc(HWND hwnd,UINT message,WPARAM wParam,LPARAM l
 			sessions_logged_on++;
 			snprintf(buf, sizeof(buf), "%3i",sessions_logged_on);
 			SendDlgItemMessage(hwndMain,IDS_STATUS_WINDOW,SB_SETTEXT,1,(LPARAM)buf);
+			InterfaceUpdateTitle();
 			
 			InterfaceAddList((int) lParam);
 			break;
@@ -371,6 +379,7 @@ LRESULT WINAPI InterfaceWindowProc(HWND hwnd,UINT message,WPARAM wParam,LPARAM l
 				eprintf("InterfaceWindowProc sessions_logged_on just went negative!\n");
 			snprintf(buf, sizeof(buf), "%3i",sessions_logged_on);
 			SendDlgItemMessage(hwndMain,IDS_STATUS_WINDOW,SB_SETTEXT,1,(LPARAM)buf);
+			InterfaceUpdateTitle();
 			
 			InterfaceRemoveList((int) lParam);
 			
@@ -831,6 +840,7 @@ void InterfaceSetup()
 	CreateStatusWindow(WS_CHILD | WS_VISIBLE,"",hwndMain,IDS_STATUS_WINDOW);
 	InterfaceSetStatusParts();
 	SendDlgItemMessage(hwndMain,IDS_STATUS_WINDOW,SB_SETTEXT,1,(LPARAM)"  0");
+	InterfaceUpdateTitle();
 }
 
 /*
@@ -851,6 +861,31 @@ static void InterfaceSetStatusParts(void)
 	status_widths[1] = -1; /* to the right edge */
 
 	SendDlgItemMessage(hwndMain,IDS_STATUS_WINDOW,SB_SETPARTS,2,(LPARAM)status_widths);
+}
+
+/*
+* InterfaceUpdateTitle: Shows the number of connected sessions and whether the game is
+* locked in the window title and icon, so they're also visible on the taskbar.
+*/
+static void InterfaceUpdateTitle(void)
+{
+	bool locked = IsGameLocked();
+	std::string title = std::format("{} ({} connected{})", BlakServNameString(), sessions_logged_on,
+		locked ? ", locked" : "");
+
+	SetWindowText(hwndMain, title.c_str());
+
+	SendMessage(hwndMain, WM_SETICON, ICON_BIG, (LPARAM) (locked ? icon_locked_large : icon_large));
+	SendMessage(hwndMain, WM_SETICON, ICON_SMALL, (LPARAM) (locked ? icon_locked_small : icon_small));
+}
+
+/*
+* InterfaceLoadIcon: Loads an icon resource at the size given by a pair of system metrics.
+*/
+static HICON InterfaceLoadIcon(int id, int cx_metric, int cy_metric)
+{
+	return (HICON) LoadImage(hInst, MAKEINTRESOURCE(id), IMAGE_ICON,
+		GetSystemMetrics(cx_metric), GetSystemMetrics(cy_metric), LR_DEFAULTCOLOR);
 }
 
 /*
@@ -1115,6 +1150,8 @@ void InterfaceDrawText(HWND hwnd)
 	char s[500];
 	kod_statistics *kstat;
 	
+	InterfaceUpdateTitle();
+	
 	if (TryEnterServerLock())
 	{
 		snprintf(s, sizeof(s),"%zu bytes",GetMemoryTotal());
@@ -1132,11 +1169,6 @@ void InterfaceDrawText(HWND hwnd)
 		else
 			snprintf(s, sizeof(s),"%i/second",(int)(kstat->num_interpreted/(kstat->interpreting_time/1000.0)));
 		SetDlgItemText(HWND_STATUS,IDC_SPEED_VALUE,s);
-		
-		if (IsGameLocked())
-			SetDlgItemText(hwndMain,IDC_GAME_LOCKED,"The game is locked.");
-		else
-			SetDlgItemText(hwndMain,IDC_GAME_LOCKED,"");
 		
 		SetDlgItemInt(HWND_STATUS,IDC_OBJECTS_VALUE,GetObjectsUsed(),FALSE);
 		SetDlgItemInt(HWND_STATUS,IDC_LISTNODES_VALUE,GetListNodesUsed(),FALSE);

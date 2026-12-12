@@ -641,6 +641,8 @@
 #define IDS_THEME_DEFAULT               3654
 #define IDS_THEME_DARK                  3655
 #define IDS_WHO_COPYNAME                3656
+#define IDS_SCREENSHOTSAVED             3657
+#define IDS_SCREENSHOTFAILED            3658
 
 // Next default values for new objects
 // 

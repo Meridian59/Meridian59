@@ -62,7 +62,8 @@ messages:
       return;
    }
 
-   SomethingMoved(what = $,new_row = $,new_col = $)
+   SomethingMoved(what = $,new_row = $,new_col = $,
+                  fine_row = FINENESS_HALF,fine_col = FINENESS_HALF)
    {
       % Don't allow monsters to escape through these portals
       if (NOT IsClass(what, &Player)) 

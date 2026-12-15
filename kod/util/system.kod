@@ -3569,6 +3569,37 @@ messages:
       return piWeather;
    }
 
+   AreBackgroundObjectsVisible()
+   "Determines if clients should be currently showing background objects, such as the sun or moon."
+   {
+      return piWeather = WEATHER_CLEAR OR Send(self,@GetChaosNight);
+   }
+
+   UpdateBackgroundObjects()
+   "Adds or removes background objects for clients based on their current visibility."
+   {
+      local bVisible = Send(self,@AreBackgroundObjectsVisible);
+
+      local oUser;
+      for oUser in plUsers_logged_on
+      {
+         local oObject;
+         for oObject in plBackground_objects
+         {
+            if bVisible
+            {
+               Send(oObject,@AddBackgroundObject,#who=oUser);
+            }
+            else
+            {
+               Send(oUser,@ToCliRemoveBackgroundOverlay,#what=oObject);
+            }
+         }
+      }
+
+      return;
+   }
+
    RecalcLightAndWeather()
    {
       local iTime,iDay,iMinutes;
@@ -3595,16 +3626,24 @@ messages:
    RecalcWeatherConditions()
    "Sets piWeather randomly based on weather settings"
    {
-      local iRoll = Random(1,100);
+      local iOldWeather = piWeather;
 
+      local iRoll = Random(1,100);
       local iCloudyChance = Send(Send(self,@GetSettings),@GetCloudyChance);
       if iRoll <= iCloudyChance
       {
          piWeather = WEATHER_CLOUDY;
-         return;
+      }
+      else
+      {
+         piWeather = WEATHER_CLEAR;
       }
 
-      piWeather = WEATHER_CLEAR;
+      if piWeather <> iOldWeather
+      {
+         Send(self,@UpdateBackgroundObjects);
+      }
+
       return;
    }
 
@@ -3620,6 +3659,8 @@ messages:
          {
             Send(oRoom,@RecalcLightAndWeather);
          }
+
+         Send(self,@UpdateBackgroundObjects);
       }
 
       return;
@@ -4612,6 +4653,7 @@ messages:
       }
 
       poChaosNight = Create(&ChaosNight);
+      Send(self,@UpdateBackgroundObjects);
       return system_success_rsc;
    }
 
@@ -4625,6 +4667,7 @@ messages:
 
       Send(poChaosNight, @Delete);
       poChaosNight = $;
+      Send(self,@UpdateBackgroundObjects);
       return system_success_rsc;
    }
 

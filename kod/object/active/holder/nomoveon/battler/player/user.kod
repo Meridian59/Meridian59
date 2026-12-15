@@ -2863,8 +2863,8 @@ messages:
 
    ToCliAddBackgroundOverlay(what = $)
    {
-      if pbLogged_on
-      {  
+      if pbLogged_on AND Send(SYS,@AreBackgroundObjectsVisible)
+      {
          AddPacket(1,BP_ADD_BG_OVERLAY);
          Send(self,@ToCliBackgroundOverlay,#what=what);
       }
@@ -2872,10 +2872,21 @@ messages:
       return;
    }
 
-   ToCliChangeBackgroundOverlay(what = $)
+   ToCliRemoveBackgroundOverlay(what = $)
    {
       if pbLogged_on
-      {  
+      {
+         AddPacket(1,BP_REMOVE_BG_OVERLAY, 4,what);
+         SendPacket(poSession);
+      }
+
+      return;
+   }
+
+   ToCliChangeBackgroundOverlay(what = $)
+   {
+      if pbLogged_on AND Send(SYS,@AreBackgroundObjectsVisible)
+      {
          AddPacket(1,BP_CHANGE_BG_OVERLAY);
          Send(self,@ToCliBackgroundOverlay,#what=what);
       }

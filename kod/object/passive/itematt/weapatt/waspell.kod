@@ -27,6 +27,16 @@ constants:
 resources:
 
    WeapAttSpellCaster_desc = "Mystical energy flits about this weapon."      
+   WeapAttSpellCaster_dement_desc = \
+      "Strange whispers come from within this weapon."
+   WeapAttSpellCaster_enfeeble_desc = \
+      "A draining weakness seeps from this weapon."
+   WeapAttSpellCaster_vertigo_desc = \
+      "The world tilts and sways around this weapon."
+   WeapAttSpellCaster_forget_desc = \
+      "The weapon looks oddly unfamiliar each time you see it."
+   WeapAttSpellCaster_dishonor_desc = \
+      "This weapon weighs the worth of all it strikes."
    WeapAttSpellCaster_dm = "spellcaster"
 
 classvars:
@@ -53,6 +63,48 @@ messages:
                [SID_VERTIGO, 20], [SID_FORGET, 20],
                [SID_MARK_OF_DISHONOR, 20]
              ];
+   }
+
+   AppendDesc(oItem = $, lData = $, iFakeData = 0, iFakePower = 0)
+   "Appends the description of the spell this weapon casts.  A faked "
+   "attribute uses the spell number in iFakeData, or the general "
+   "description when it has none."
+   {
+      local iSpell = iFakeData;
+
+      if lData <> $ AND IsList(lData) AND Length(lData) >= 2
+      {
+         iSpell = Send(Nth(lData,2),@GetSpellNum);
+      }
+
+      AppendTempString(Send(self,@GetSpellDesc,#iSpell=iSpell));
+
+      return;
+   }
+
+   GetSpellDesc(iSpell = 0)
+   "Returns the description for a spell number.  A spell number with no "
+   "line of its own gets the general description."
+   {
+      if iSpell = SID_DEMENT { return WeapAttSpellCaster_dement_desc; }
+      if iSpell = SID_ENFEEBLE { return WeapAttSpellCaster_enfeeble_desc; }
+      if iSpell = SID_VERTIGO { return WeapAttSpellCaster_vertigo_desc; }
+      if iSpell = SID_FORGET { return WeapAttSpellCaster_forget_desc; }
+      if iSpell = SID_MARK_OF_DISHONOR
+      {
+         return WeapAttSpellCaster_dishonor_desc;
+      }
+
+      return vrDesc;
+   }
+
+   FakeAttData()
+   "Returns the number of a spell this attribute can cast, picked at "
+   "random."
+   {
+      local lSpells = Send(self,@GetSpellChances);
+
+      return First(Nth(lSpells,Random(1,Length(lSpells))));
    }
 
 

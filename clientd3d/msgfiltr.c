@@ -14,6 +14,8 @@
 
 #include "client.h"
 
+static const char notification_sound[] = "notification.wav";
+
 static HWND hWhoDialog = NULL;        /* Non-null if Who dialog is up */
 
 extern player_info player;
@@ -418,6 +420,9 @@ void MessageSaid(ID sender_id, ID sender_name, BYTE say_type, char *message)
   }
   
   DisplayServerMessage(message, GetColor(COLOR_MAINEDITFGD), 0);
+
+  if (say_type == SAY_GROUP && sender_id != player.id)
+    PlayWaveFile(hMain, notification_sound, MAX_VOLUME, 0, 0, 0, 0, 0, 0);
 }
 /*****************************************************************************/
 /*

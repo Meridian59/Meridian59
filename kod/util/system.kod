@@ -3570,7 +3570,7 @@ messages:
    }
 
    AreBackgroundObjectsVisible()
-   "Returns true if either the weather is clear, or a frenzy is running."
+   "Determines if clients should be currently showing background objects, such as the sun or moon."
    {
       return piWeather = WEATHER_CLEAR OR Send(self,@GetChaosNight);
    }

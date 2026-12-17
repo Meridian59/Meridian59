@@ -32,6 +32,10 @@ resources:
    book_emote_close_rsc = "You close %s%s with a satisfying thump."
    book_emote_close_third_rsc = "%s%s closes %s%s."
 
+   book_open_wav_rsc = book_open.wav
+   book_close_wav_rsc = book_close.wav
+
+
 classvars:
 
    vrName = book_name_rsc
@@ -58,6 +62,8 @@ messages:
 
    NewUsed(what=$)
    {
+      local oRoom;
+
       pbIn_use = True;
       piState = BOOK_OPEN;
 
@@ -77,6 +83,14 @@ messages:
               #parm4=send(self,@GetName));
       }
 
+      oRoom = Send(poOwner, @GetOwner);
+
+      if oRoom <> $
+      {
+         Send(oRoom, @SomethingWaveRoom, #what = poOwner,
+              #wave_rsc = book_open_wav_rsc);
+      }
+
       viInventory_group = 4;
       Send(poOwner,@SomethingChanged,#what=self);
 
@@ -85,6 +99,8 @@ messages:
 
    NewUnused(what=$)
    {
+      local oRoom;
+
       pbIn_use = False;
       piState = BOOK_CLOSED;
 
@@ -102,6 +118,14 @@ messages:
               #parm2=send(poOwner,@GetName),
               #parm3=send(self,@GetDef),
               #parm4=send(self,@GetName));
+      }
+
+      oRoom = Send(poOwner, @GetOwner);
+
+      if oRoom <> $
+      {
+         Send(oRoom, @SomethingWaveRoom, #what = poOwner,
+              #wave_rsc = book_close_wav_rsc);
       }
 
       viInventory_group = 3;

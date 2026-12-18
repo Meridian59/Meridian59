@@ -62,8 +62,6 @@ messages:
 
    NewUsed(what=$)
    {
-      local oRoom;
-
       pbIn_use = True;
       piState = BOOK_OPEN;
 
@@ -81,12 +79,9 @@ messages:
               #parm2=send(poOwner,@GetName),
               #parm3=send(self,@GetDef),
               #parm4=send(self,@GetName));
-      }
 
-      oRoom = Send(poOwner, @GetOwner);
+         local oRoom = Send(poOwner, @GetOwner);
 
-      if oRoom <> $
-      {
          Send(oRoom, @SomethingWaveRoom, #what = poOwner,
               #wave_rsc = book_open_wav_rsc);
       }
@@ -99,8 +94,6 @@ messages:
 
    NewUnused(what=$)
    {
-      local oRoom;
-
       pbIn_use = False;
       piState = BOOK_CLOSED;
 
@@ -118,13 +111,10 @@ messages:
               #parm2=send(poOwner,@GetName),
               #parm3=send(self,@GetDef),
               #parm4=send(self,@GetName));
-      }
 
-      oRoom = Send(poOwner, @GetOwner);
+        local oRoom = Send(poOwner, @GetOwner);
 
-      if oRoom <> $
-      {
-         Send(oRoom, @SomethingWaveRoom, #what = poOwner,
+        Send(oRoom, @SomethingWaveRoom, #what = poOwner,
               #wave_rsc = book_close_wav_rsc);
       }
 

@@ -24,6 +24,8 @@ constants:
 
 resources:
 
+   purchase_wav_rsc = coin_purchase.wav
+
    monster_percent_q = "%q"
    monster_color_blue_rsc = "~b"
 
@@ -3868,6 +3870,7 @@ messages:
                % Add item to buyer's inventory
                Send(what,@NewHold,#what=oBuy);
                Send(oMoney,@SubtractNumber,#number=iPrice);
+               Send(what,@WaveSendUser,#wave_rsc=purchase_wav_rsc);
                Send(self,@RemoveFromConditionalList,
                     #obj=Send(self,@GetObjectOnConditionalList,
                     #class=GetClass(i)));
@@ -3903,6 +3906,7 @@ messages:
                Send(what,@AddSpell,#num=Send(i,@GetSpellNum));
             }
             Send(oMoney,@SubtractNumber,#number=iPrice);
+            Send(what,@WaveSendUser,#wave_rsc=purchase_wav_rsc);
          }
       }
 

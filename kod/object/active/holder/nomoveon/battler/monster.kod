@@ -24,7 +24,7 @@ constants:
 
 resources:
 
-   purchase_wav_rsc = coin_purchase.wav
+   coins_wav_rsc = coin_purchase.wav
 
    monster_percent_q = "%q"
    monster_color_blue_rsc = "~b"
@@ -3230,6 +3230,8 @@ messages:
          }
       }
 
+      Send(poCustomer, @WaveSendUser, #wave_rsc=coins_wav_rsc);
+
       % kill the cancel offer timer
       Send(self,@OfferCanceled);
 
@@ -3603,6 +3605,8 @@ messages:
       Send(oMoney,@SubtractNumber,#number=amount);
       Send(oBank,@DepositAccount,#what=who,#amount=amount);
 
+      Send(who,@WaveSendUser,#wave_rsc=coins_wav_rsc);
+
       Send(self,@SayToOne,#target=who,#message_rsc=Lm_bnkr_did_deposit,
            #parm1=Send(oBank,@GetAccount,#what=who));
 
@@ -3699,6 +3703,8 @@ messages:
       Send(oBank,@DepositAccount,#what=who,#amount=iAmount-amount);
       Send(self,@SayToOne,#target=who,#message_rsc=Lm_bnkr_did_withdraw,
            #parm1=amount);
+
+      Send(who,@WaveSendUser,#wave_rsc=coins_wav_rsc);
 
       Send(self,@AffectMood,#why=MOODMOD_BANK_WITHDRAWAL);
 
@@ -3870,7 +3876,7 @@ messages:
                % Add item to buyer's inventory
                Send(what,@NewHold,#what=oBuy);
                Send(oMoney,@SubtractNumber,#number=iPrice);
-               Send(what,@WaveSendUser,#wave_rsc=purchase_wav_rsc);
+               Send(what,@WaveSendUser,#wave_rsc=coins_wav_rsc);
                Send(self,@RemoveFromConditionalList,
                     #obj=Send(self,@GetObjectOnConditionalList,
                     #class=GetClass(i)));
@@ -3906,7 +3912,7 @@ messages:
                Send(what,@AddSpell,#num=Send(i,@GetSpellNum));
             }
             Send(oMoney,@SubtractNumber,#number=iPrice);
-            Send(what,@WaveSendUser,#wave_rsc=purchase_wav_rsc);
+            Send(what,@WaveSendUser,#wave_rsc=coins_wav_rsc);
          }
       }
 

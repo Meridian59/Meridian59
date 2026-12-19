@@ -32,8 +32,8 @@ resources:
    book_emote_close_rsc = "You close %s%s with a satisfying thump."
    book_emote_close_third_rsc = "%s%s closes %s%s."
 
-   book_open_wav_rsc = book_open.wav
-   book_close_wav_rsc = book_close.wav
+   book_open_ogg_rsc = book_open.ogg
+   book_close_ogg_rsc = book_close.ogg
 
 
 classvars:
@@ -83,7 +83,7 @@ messages:
          local oRoom = Send(poOwner, @GetOwner);
 
          Send(oRoom, @SomethingWaveRoom, #what = poOwner,
-              #wave_rsc = book_open_wav_rsc);
+              #wave_rsc = book_open_ogg_rsc);
       }
 
       viInventory_group = 4;
@@ -115,7 +115,7 @@ messages:
         local oRoom = Send(poOwner, @GetOwner);
 
         Send(oRoom, @SomethingWaveRoom, #what = poOwner,
-              #wave_rsc = book_close_wav_rsc);
+              #wave_rsc = book_close_ogg_rsc);
       }
 
       viInventory_group = 3;

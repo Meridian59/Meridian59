@@ -345,6 +345,8 @@ messages:
          }
       }
 
+      Send(poCustomer,@WaveSendUser,#wave_rsc=coins_ogg_rsc);
+
       % kill the cancel offer timer
       SetNth(plFor_Sale,1,lForSale);
       Send(self,@OfferCanceled);
@@ -368,4 +370,3 @@ messages:
 
 end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-

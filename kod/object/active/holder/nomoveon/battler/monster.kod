@@ -3211,11 +3211,17 @@ messages:
    "Transfer the purchased merchandise - MOB_BUYER"
    {
       local i,oHolder,lTake_items;
+      local moneyTransferred = FALSE;
 
       % set the stuff where the user can get to it
       oHolder = Send(SYS,@GetSystemHolder2);
       for i in plOffer_items
       {
+         if IsClass(i,&Money)
+         {
+            moneyTransferred = TRUE;
+         }
+
          Send(oHolder,@NewHold,#what=i);
       }
 
@@ -3230,7 +3236,10 @@ messages:
          }
       }
 
-      Send(poCustomer, @WaveSendUser, #wave_rsc=coins_wav_rsc);
+      if moneyTransferred
+      {
+         Send(poCustomer, @WaveSendUser, #wave_rsc=coins_wav_rsc);
+      }
 
       % kill the cancel offer timer
       Send(self,@OfferCanceled);
@@ -3912,7 +3921,6 @@ messages:
                Send(what,@AddSpell,#num=Send(i,@GetSpellNum));
             }
             Send(oMoney,@SubtractNumber,#number=iPrice);
-            Send(what,@WaveSendUser,#wave_rsc=coins_wav_rsc);
          }
       }
 

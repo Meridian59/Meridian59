@@ -24,7 +24,7 @@ constants:
 
 resources:
 
-   coins_wav_rsc = coin_purchase.wav
+   coins_ogg_rsc = coins_purchase.ogg
 
    monster_percent_q = "%q"
    monster_color_blue_rsc = "~b"
@@ -3211,7 +3211,7 @@ messages:
    "Transfer the purchased merchandise - MOB_BUYER"
    {
       local i,oHolder,lTake_items;
-      local moneyTransferred = FALSE;
+      local bMoneyTransferred = FALSE;
 
       % set the stuff where the user can get to it
       oHolder = Send(SYS,@GetSystemHolder2);
@@ -3219,7 +3219,7 @@ messages:
       {
          if IsClass(i,&Money)
          {
-            moneyTransferred = TRUE;
+            bMoneyTransferred = TRUE;
          }
 
          Send(oHolder,@NewHold,#what=i);
@@ -3236,9 +3236,9 @@ messages:
          }
       }
 
-      if moneyTransferred
+      if bMoneyTransferred
       {
-         Send(poCustomer, @WaveSendUser, #wave_rsc=coins_wav_rsc);
+         Send(poCustomer, @WaveSendUser, #wave_rsc=coins_ogg_rsc);
       }
 
       % kill the cancel offer timer
@@ -3614,7 +3614,7 @@ messages:
       Send(oMoney,@SubtractNumber,#number=amount);
       Send(oBank,@DepositAccount,#what=who,#amount=amount);
 
-      Send(who,@WaveSendUser,#wave_rsc=coins_wav_rsc);
+      Send(who,@WaveSendUser,#wave_rsc=coins_ogg_rsc);
 
       Send(self,@SayToOne,#target=who,#message_rsc=Lm_bnkr_did_deposit,
            #parm1=Send(oBank,@GetAccount,#what=who));
@@ -3713,7 +3713,7 @@ messages:
       Send(self,@SayToOne,#target=who,#message_rsc=Lm_bnkr_did_withdraw,
            #parm1=amount);
 
-      Send(who,@WaveSendUser,#wave_rsc=coins_wav_rsc);
+      Send(who,@WaveSendUser,#wave_rsc=coins_ogg_rsc);
 
       Send(self,@AffectMood,#why=MOODMOD_BANK_WITHDRAWAL);
 
@@ -3885,7 +3885,7 @@ messages:
                % Add item to buyer's inventory
                Send(what,@NewHold,#what=oBuy);
                Send(oMoney,@SubtractNumber,#number=iPrice);
-               Send(what,@WaveSendUser,#wave_rsc=coins_wav_rsc);
+               Send(what,@WaveSendUser,#wave_rsc=coins_ogg_rsc);
                Send(self,@RemoveFromConditionalList,
                     #obj=Send(self,@GetObjectOnConditionalList,
                     #class=GetClass(i)));

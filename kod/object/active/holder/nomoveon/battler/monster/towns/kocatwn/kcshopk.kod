@@ -311,7 +311,7 @@ messages:
          }
       }
 
-      Send(poCustomer,@WaveSendUser,#wave_rsc=coins_wav_rsc);
+      Send(poCustomer,@WaveSendUser,#wave_rsc=coins_ogg_rsc);
 
       % kill the cancel offer timer
       SetNth(plFor_Sale,1,lForSale);

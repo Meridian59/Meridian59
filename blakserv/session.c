@@ -151,6 +151,7 @@ session_node *AllocateSession(void)
 	sessions[i].seeds_hacked = false;
 	sessions[i].secure_token = 0;
 	sessions[i].sliding_token = NULL;
+	sessions[i].admin_last_created_object = INVALID_OBJECT;
 
 	return &sessions[i];
 }
@@ -372,9 +373,6 @@ session_node * CreateSession(connection_node conn)
 
 	session->connected = true;
 	session->connected_time = GetTime();
-
-	// Session slots are reused, so forget any $OBJ that might be remembered
-	AdminForgetCreatedObject(session);
 
 	/* dprintf("CreateSession making session %i\n",session->session_id); */
 

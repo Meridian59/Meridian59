@@ -84,6 +84,10 @@ void GarbageCollect()
 
    ForEachSession(GarbageWarnAdminSession);
 
+   // Objects get new ids below, so forget any admin session $OBJ
+   // that will be invalid after garbage collection.
+   ForEachSession(AdminForgetCreatedObject);
+
    UpdateSecurityRedbook();
 
    NewEpoch(); /* since object #'s, etc. change, we send a special byte
@@ -92,10 +96,6 @@ void GarbageCollect()
 
    if (GetKodStats())
       GetKodStats()->interpreting_time_object_id = INVALID_ID;
-
-   // Forget any object remembered by the admin console, as they're about
-   // to be renumbered.
-   AdminForgetCreatedObject();
 
    ResetTable(); /* tables are not GC'ed yet, so we gotta clear 'em. */
 

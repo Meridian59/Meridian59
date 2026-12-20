@@ -22,6 +22,6 @@ void TryAdminCommand(int session_id,char *admin_command);
 bool SaveConfiguration(void);
 
 void AdminDeleteEachUserObject(user_node *u);
-void AdminForgetCreatedObject(void);
+void AdminForgetCreatedObject(session_node *s);
 
 #endif

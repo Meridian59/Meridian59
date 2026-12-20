@@ -69,7 +69,7 @@ void DoAdminCommand(char *admin_command);
 void AdminTable(int len_admin_table,admin_table_type command_table[],int session_id,
 				char *command);
 bool AdminIsValidBlakParm(val_type check_val);
-static bool AdminLookupCreatedObject(const char *str,int *object_id);
+static bool AdminLookupCreatedObject(session_node *s,const char *str,int *object_id);
 
 void AdminHelp(int session_id,int len_command_table,admin_table_type command_table[]);
 
@@ -540,10 +540,6 @@ admin_table_type admin_main_table[] =
 int admin_session_id; /* set by TryAdminCommand each time */
 static buffer_node *blist; /* same */
 
-// The most recent object created by "create object".
-// Follow-up commands can refer to and use it via $OBJ.
-static int admin_last_created_object = INVALID_OBJECT;
-
 void aprintf(const char *fmt,...)
 {
 	char s[BUFFER_SIZE];
@@ -819,7 +815,7 @@ void AdminTable(int len_command_table,admin_table_type command_table[],int sessi
 			admin_parm[i] = (admin_parm_type)parm_str;
 			break;
 		case I :
-			if (AdminLookupCreatedObject(parm_str,&num))
+			if (AdminLookupCreatedObject(s,parm_str,&num))
 			{
 				if (num == INVALID_OBJECT)
 					return;
@@ -901,7 +897,7 @@ void AdminTable(int len_command_table,admin_table_type command_table[],int sessi
 					aprintf("Blakod parameter %i needs value.\n",i+1);
 					return;
 				}
-				if (blak_val.v.tag == TAG_OBJECT && AdminLookupCreatedObject(parm_str,&num))
+				if (blak_val.v.tag == TAG_OBJECT && AdminLookupCreatedObject(s,parm_str,&num))
 				{
 					if (num == INVALID_OBJECT)
 						return;
@@ -982,20 +978,20 @@ bool AdminIsValidBlakParm(val_type check_val)
 }
 
 // Forgets $OBJ until the next "create object"
-void AdminForgetCreatedObject(void)
+void AdminForgetCreatedObject(session_node *s)
 {
-	admin_last_created_object = INVALID_OBJECT;
+	s->admin_last_created_object = INVALID_OBJECT;
 }
 
 // Returns true if str is $OBJ, and sets *object_id to the object it stands
 // for.  If no object is remembered, says so and sets *object_id to
 // INVALID_OBJECT, so the caller can stop instead of using a stale id.
-static bool AdminLookupCreatedObject(const char *str,int *object_id)
+static bool AdminLookupCreatedObject(session_node *s,const char *str,int *object_id)
 {
 	if (stricmp(str,"$OBJ") != 0)
 		return false;
 
-	*object_id = admin_last_created_object;
+	*object_id = s->admin_last_created_object;
 	if (*object_id == INVALID_OBJECT)
 		aprintf("$OBJ not set.\n");
 
@@ -2847,7 +2843,14 @@ void AdminSetObject(int session_id,admin_parm_type parms[],
 		return;
 	}
 
-	if (tag_int == TAG_OBJECT && AdminLookupCreatedObject(data_str,&data_int))
+	session_node *s = GetSessionByID(session_id);
+	if (s == nullptr)
+	{
+		eprintf("AdminSetObject got invalid SESSION %i\n",session_id);
+		return;
+	}
+
+	if (tag_int == TAG_OBJECT && AdminLookupCreatedObject(s,data_str,&data_int))
 	{
 		if (data_int == INVALID_OBJECT)
 			return;
@@ -3627,7 +3630,13 @@ void AdminCreateObject(int session_id,admin_parm_type parms[],
 	char *class_name;
 	class_name = (char *)parms[0];
 
-	admin_last_created_object = INVALID_OBJECT;
+	session_node *s = GetSessionByID(session_id);
+	if (s == nullptr)
+	{
+		eprintf("AdminCreateObject got invalid SESSION %i\n",session_id);
+		return;
+	}
+	AdminForgetCreatedObject(s);
 
 	c = GetClassByName(class_name);
 	if (c == NULL)
@@ -3647,7 +3656,7 @@ void AdminCreateObject(int session_id,admin_parm_type parms[],
 	num_blak_parm++;
 
 	new_object_id = CreateObject(c->class_id,num_blak_parm,blak_parm);
-	admin_last_created_object = new_object_id;
+	s->admin_last_created_object = new_object_id;
 	aprintf("Created object %i.\n",new_object_id);
 }
 

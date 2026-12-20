@@ -124,6 +124,9 @@ typedef struct
    /* this protects the list of buffers to be sent: send_list */
    buffer_node *send_list;
 
+   // The last created object id that $OBJ stands in for in admin commands
+   int admin_last_created_object;
+
 } session_node;
 
 /* state function prototypes that have to come after session_node */

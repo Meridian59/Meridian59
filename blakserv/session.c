@@ -373,6 +373,9 @@ session_node * CreateSession(connection_node conn)
 	session->connected = true;
 	session->connected_time = GetTime();
 
+	// Session slots are reused, so forget any $OBJ that might be remembered
+	AdminForgetCreatedObject(session);
+
 	/* dprintf("CreateSession making session %i\n",session->session_id); */
 
 	InterfaceLogon(session);
@@ -422,6 +425,8 @@ void CloseSession(int session_id)
 	}
 
 	s->account = NULL;
+
+	AdminForgetCreatedObject(s);
 
 	InterfaceLogoff(s);
 

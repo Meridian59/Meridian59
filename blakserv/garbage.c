@@ -93,6 +93,10 @@ void GarbageCollect()
    if (GetKodStats())
       GetKodStats()->interpreting_time_object_id = INVALID_ID;
 
+   // Objects are renumbered below, so a remembered $OBJ would point at
+   // some other object.
+   AdminForgetCreatedObject();
+
    ResetTable(); /* tables are not GC'ed yet, so we gotta clear 'em. */
 
    /* Mark live objects first so the list phase can exclude dead objects.

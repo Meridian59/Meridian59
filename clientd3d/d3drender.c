@@ -523,14 +523,11 @@ void D3DRenderShutDown(void)
 	if (gD3DDriverProfile.bSoftwareRenderer)
 		return;
 
-	if (config.bDynamicLighting)
-	{
-		D3DCacheSystemShutdown(&gLMapCacheSystem);
-		D3DCacheSystemShutdown(&gLMapCacheSystemMoving);
-		D3DCacheSystemShutdown(&gLMapCacheSystemStatic);
-		D3DRenderPoolShutdown(&gLMapPool);
-		D3DRenderPoolShutdown(&gLMapPoolStatic);
-	}
+	D3DCacheSystemShutdown(&gLMapCacheSystem);
+	D3DCacheSystemShutdown(&gLMapCacheSystemMoving);
+	D3DCacheSystemShutdown(&gLMapCacheSystemStatic);
+	D3DRenderPoolShutdown(&gLMapPool);
+	D3DRenderPoolShutdown(&gLMapPoolStatic);
 
 	D3DCacheSystemShutdown(&gObjectCacheSystem);
 	D3DCacheSystemShutdown(&gWorldCacheSystem);

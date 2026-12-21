@@ -21,8 +21,11 @@ static int getTextureSizeBytes(const D3DSURFACE_DESC &surface)
    {
    case D3DFMT_A8R8G8B8:
 		size *= 4;
+		break;
+	case D3DFMT_A1R5G5B5:
 	case D3DFMT_A4R4G4B4:
 		size *= 2;
+		break;
 	}
    return size;
 }
@@ -165,7 +168,7 @@ LPDIRECT3DTEXTURE9 D3DCacheTextureLookup(d3d_texture_cache *pTextureCache, d3d_r
 			(pPacket->pDib->frame == pTexEntry->frame))
 		{
 			if ((pPacket->xLat0 == pTexEntry->xLat0) &&
-				(pPacket->xLat0 == pTexEntry->xLat0) &&
+				(pPacket->xLat1 == pTexEntry->xLat1) &&
 				(effect == pTexEntry->effects))
 			{
 				return pTexEntry->pTexture;
@@ -234,7 +237,7 @@ void D3DCacheSystemInit(d3d_render_cache_system *pCacheSystem, int texCacheSize)
 {
 	d3d_render_cache *pRenderCache = NULL;
 
-	memset(pCacheSystem, 0, sizeof(pCacheSystem));
+	memset(pCacheSystem, 0, sizeof(d3d_render_cache_system));
 	
 	pRenderCache = reinterpret_cast<d3d_render_cache*>( malloc(sizeof(d3d_render_cache)) );
 

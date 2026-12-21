@@ -37,6 +37,8 @@
  #define OBJECT_CACHE_MIN_SIZE  6000000
  #define GRID_CACHE_MIN_SIZE    4000000
 
+ static constexpr DWORDLONG MAX_SINGLE_CACHE_BYTES = 128ULL * 1024ULL * 1024ULL;
+
  static Cache grid_cache;
  static Cache object_cache;
 
@@ -86,12 +88,13 @@ void CacheInitialize(void)
   
   // Set aside up to 1/4 of free memory for caches
   mem_available = statex.ullAvailPhys / 4;
+  DWORDLONG max_cache_size_bytes = std::min(mem_available / 2, MAX_SINGLE_CACHE_BYTES);
   
-  object_cache.max_size = std::max(mem_available / 2, (DWORDLONG)config.ObjectCacheMin );
-  grid_cache.max_size   = std::max(mem_available / 2, (DWORDLONG)config.GridCacheMin );
+  object_cache.max_size = static_cast<unsigned int>(std::max(max_cache_size_bytes, (DWORDLONG)config.ObjectCacheMin));
+  grid_cache.max_size   = static_cast<unsigned int>(std::max(max_cache_size_bytes, (DWORDLONG)config.GridCacheMin));
   
-  debug(("%12d bytes for object cache\n", object_cache.max_size));
-  debug(("%12d bytes for grid cache\n", grid_cache.max_size));
+  debug(("%12u bytes for object cache\n", object_cache.max_size));
+  debug(("%12u bytes for grid cache\n", grid_cache.max_size));
 }
 /******************************************************************************/
 /*

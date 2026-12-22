@@ -272,6 +272,8 @@ void ConfigLoad(void)
 
    if( config.CacheBalance < 10 ) config.CacheBalance = 10 ;
    if( config.CacheBalance > 90 ) config.CacheBalance = 90 ;
+   if (config.ObjectCacheMin < 0) config.ObjectCacheMin = 0;
+   if (config.GridCacheMin < 0) config.GridCacheMin = 0;
 
 #ifdef NODPRINTFS
    config.debug    = false;

@@ -60,6 +60,9 @@ grid_bitmap_type GetGridBitmap(WORD type)
  */
 object_bitmap_type GetObjectBitmap(ID obj_id)
 {
+   if (obj_id == 0)
+      return nullptr;
+
    object_bitmap_type obj;
    
    /* See if bitmap has been loaded already */

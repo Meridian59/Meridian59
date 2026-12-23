@@ -35,6 +35,7 @@ typedef struct {
    WORD  timeout;                 /* # of seconds to wait before redialing */
    
    char  hostname[MAXHOST + 1];   /* Hostname of server for socket connections */
+   bool  constant_host;           /* Is the hostname constant, or does it change per server? */
    int   sockport;                /* Port server listens on for socket connections */
    bool  constant_port;           /* Is the port constant, or does it change per server? */
    int   server_num;              /* Server number to connect to (influences hostname) */

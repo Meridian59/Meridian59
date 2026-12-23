@@ -151,6 +151,7 @@ session_node *AllocateSession(void)
 	sessions[i].seeds_hacked = false;
 	sessions[i].secure_token = 0;
 	sessions[i].sliding_token = NULL;
+	sessions[i].admin_last_created_object = INVALID_OBJECT;
 
 	return &sessions[i];
 }
@@ -422,6 +423,8 @@ void CloseSession(int session_id)
 	}
 
 	s->account = NULL;
+
+	AdminForgetCreatedObject(s);
 
 	InterfaceLogoff(s);
 

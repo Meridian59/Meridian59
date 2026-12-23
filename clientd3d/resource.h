@@ -432,6 +432,7 @@
 #define IDC_SIGNUP_TROUBLESHOOT         1219
 #define ID_SPINNING_CUBE                1220
 #define IDC_THEME                       1221
+#define IDC_LANGUAGE                    1222
 #define ID_GAME_EXIT                    3002
 #define ID_FONT_MAIL                    3014
 #define ID_FONT_LIST                    3015
@@ -641,6 +642,11 @@
 #define IDS_THEME_DEFAULT               3654
 #define IDS_THEME_DARK                  3655
 #define IDS_WHO_COPYNAME                3656
+#define IDS_LANGUAGE_SYSTEM             3657
+#define IDS_LANGUAGE_ENGLISH            3658
+#define IDS_LANGUAGE_GERMAN             3659
+#define IDS_LANGUAGE_PORTUGUESE         3660
+#define IDS_LANGUAGE_RESTART            3661
 
 // Next default values for new objects
 // 
@@ -648,7 +654,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        301
 #define _APS_NEXT_COMMAND_VALUE         3513
-#define _APS_NEXT_CONTROL_VALUE         1222
+#define _APS_NEXT_CONTROL_VALUE         1223
 #define _APS_NEXT_SYMED_VALUE           105
 #endif
 #endif

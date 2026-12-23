@@ -347,6 +347,9 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdPa
 	// Find location of configuration file
 	ConfigInit();
 
+	// Set the user's selected language before window creation
+	ConfigLanguageLoad();
+
 	/* Register our custom classes */
 	RegisterWindowClasses();
 

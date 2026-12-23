@@ -14,6 +14,11 @@ constants:
 
    include blakston.khd
 
+   % Distance in fine units from our exact position within which a player is
+   % on us. Must equal the client's TELEPORT_RANGE, within which it freezes a
+   % player while waiting for us to teleport them.
+   PORTAL_TRIGGER_RANGE = FINENESS / 4
+
 resources:
 
    portal_name_rsc = "portal"
@@ -94,14 +99,31 @@ messages:
       return;
    }
 
-   SomethingMoved(what = $,new_row = $,new_col = $)
+   SomethingMoved(what = $,new_row = $,new_col = $,
+                  fine_row = FINENESS_HALF,fine_col = FINENESS_HALF)
    {
-      local iRow,iCol;
-      
-      iRow = Send(self,@GetRow);
-      iCol = Send(self,@GetCol);
+      local lPos, iRow, iCol, iRowDist, iColDist, bIsOnPortal;
 
-      if new_row = iRow AND new_col = iCol
+      % [ row, col, fine_row, fine_col ]
+      lPos = Send(self,@GetPos);
+      iRow = First(lPos);
+      iCol = Nth(lPos,2);
+
+      if IsClass(what,&Player)
+      {
+         % Players go by distance from our exact spot, matching the client.
+         iRowDist = (new_row - iRow) * FINENESS + fine_row - Nth(lPos,3);
+         iColDist = (new_col - iCol) * FINENESS + fine_col - Nth(lPos,4);
+         bIsOnPortal = ((iRowDist * iRowDist) + (iColDist * iColDist)
+                        <= PORTAL_TRIGGER_RANGE * PORTAL_TRIGGER_RANGE);
+      }
+      else
+      {
+         % Monsters only report a rough spot within their square.
+         bIsOnPortal = (new_row = iRow AND new_col = iCol);
+      }
+
+      if bIsOnPortal
       {
          if NOT pbAnimate
          {

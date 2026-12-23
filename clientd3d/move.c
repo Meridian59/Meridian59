@@ -62,7 +62,12 @@
 #define MIN_NOMOVEON (FINENESS / 4)      // Closest we can get to a nomoveon object
 #define MIN_HOTPLATE_DIST (FINENESS ) // Closest we can get to a hotplate before notification
 
-#define TELEPORT_DELAY 5000              // # of milliseconds to wait for server to teleport us
+#define TELEPORT_DELAY 1000   // # of milliseconds to wait for server to teleport us
+
+// How close to a teleporter we must be, in kod fine units, before we freeze
+// movement for up to TELEPORT_DELAY while the server teleports us. Must equal
+// PORTAL_TRIGGER_RANGE in portal.kod.
+static const int TELEPORT_RANGE = KOD_FINENESS / 4;
 
 #define MIN_SIDE_MOVE (MOVEUNITS / 4)
 
@@ -83,7 +88,7 @@ static long bounce_height;
 static long height_offset;
 
 // Return values for MoveObjectAllowed
-enum { MOVE_BLOCKED = 1, MOVE_OK, MOVE_CHANGED, };
+enum { MOVE_BLOCKED = 1, MOVE_OK, MOVE_CHANGED, MOVE_TELEPORTER, };
 
 extern player_info player;
 extern room_type current_room;
@@ -139,6 +144,7 @@ void UserMovePlayer(int action)
    int original_x, original_y, original_z;  // Position of player at start of move
    int row, col;
    int retval;
+   bool on_teleporter = false;
    int i, move_distance, dt;
    int num_steps;   // Number of small steps to divide move into (for checking walls)
    int depth;
@@ -387,6 +393,12 @@ void UserMovePlayer(int action)
 	 // Stop at this modified move
 	 break;
       }
+      else if (retval == MOVE_TELEPORTER)
+      {
+         // End this move at the teleporter, so the position we report is in range
+         on_teleporter = true;
+         break;
+      }
 
       last_x = x;
       last_y = y;
@@ -402,7 +414,12 @@ void UserMovePlayer(int action)
    player.x = x;
    player.y = y;
 
-   MoveUpdateServer();
+   // The server only teleports us once it hears we're in range, so report our
+   // position immediately, if it's valid.
+   if (on_teleporter && pos_valid)
+      MoveUpdatePosition();
+   else
+      MoveUpdateServer();
 
    // Set up vertical motion, if necessary
    z = GetFloorBase(x, y);
@@ -605,19 +622,21 @@ WallData *IntersectNode(BSPnode *node, int old_x, int old_y, int new_x, int new_
  * MoveObjectAllowed:  See if an object in the room prevents motion
  *   from (old_x, old_y) to (new_x, new_y) to the given location.
  *   May modify new_x and new_y to attempt to slide along object.
- *   If player is moving to a square with a teleporter, set next_move_time.
+ *   If the move ends within TELEPORT_RANGE of a teleporter, set next_move_time.
  *
  *   Returns:
  * 
  *   MOVE_BLOCKED if move is illegal.
  *   MOVE_OK if move is legal.
  *   MOVE_CHANGED if a modified move is legal.
+ *   MOVE_TELEPORTER if the move is legal and ends within TELEPORT_RANGE of a teleporter.
  */
 
 int MoveObjectAllowed(room_type *room, int old_x, int old_y, int *new_x, int *new_y, int z)
 {
    static int idLastObjNotify = -1;
    list_type l;
+   int retval = MOVE_OK;
    int dx, dy;
    int old_distance, new_distance;
    WallData *wall;
@@ -700,16 +719,20 @@ int MoveObjectAllowed(room_type *room, int old_x, int old_y, int *new_x, int *ne
          break;
          
       case OF_MOVEON_TELEPORTER:
-         if (dx > MIN_NOMOVEON || dy > MIN_NOMOVEON ||
-             (dx * dx + dy * dy) > MIN_NOMOVEON * MIN_NOMOVEON)
+         // The server sees both positions in kod fine units, rounded down, so
+         // compare them that way too.
+         dx = abs(FinenessClientToKod(r->motion.x) - FinenessClientToKod(*new_x));
+         dy = abs(FinenessClientToKod(r->motion.y) - FinenessClientToKod(*new_y));
+         if (dx * dx + dy * dy > TELEPORT_RANGE * TELEPORT_RANGE)
             continue;
          
          next_move_time = timeGetTime() + TELEPORT_DELAY;
+         retval = MOVE_TELEPORTER;
          break;
       }
    }
-   
-   return MOVE_OK;
+
+   return retval;
 }
 /************************************************************************/
 /*

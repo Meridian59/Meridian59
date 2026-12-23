@@ -222,7 +222,7 @@ INT_PTR CALLBACK MapAnnotationDialogProc(HWND hDlg, UINT message, WPARAM wParam,
 	
       case IDOK:
 	 hEdit = GetDlgItem(hDlg, IDC_ANNOTATE);
-	 Edit_GetText(hEdit, current_room.annotations[index].text, MAX_ANNOTATION_LEN - 1);
+	 Edit_GetText(hEdit, current_room.annotations[index].text, MAX_ANNOTATION_LEN);
 	 EndDialog(hDlg, IDOK);
 	 return TRUE;
 

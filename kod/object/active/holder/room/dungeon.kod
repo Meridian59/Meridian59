@@ -26,6 +26,8 @@ resources:
    search_crates_rsc = "You rummage around in an open crate."
    found_in_crate_rsc = "You find something of interest!"
 
+   search_crates_sound_rsc = search_crate.ogg
+
 classvars:
 
    vrName = room_name_dungeon
@@ -134,6 +136,8 @@ messages:
          AND send(what,@CheckPlayerFlag,#flag=PFLAG_PKILL_ENABLE)
       {
          send(what,@MsgSendUser,#message_rsc=search_crates_rsc);
+
+         Send(self,@SomethingWaveRoom,#what=what,#wave_rsc=search_crates_sound_rsc,#cutoff_radius=3);
          
          if what = poLastFinder
          {

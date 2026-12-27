@@ -206,6 +206,8 @@ BEGIN
     PUSHBUTTON      "&Configurações",IDC_PROFANESETTINGS,169,225,70,12
     LTEXT           "Tema:",IDC_STATIC,14,242,20,9
     COMBOBOX        IDC_THEME,36,240,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Idioma:",IDC_STATIC,108,242,28,9
+    COMBOBOX        IDC_LANGUAGE,138,240,101,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 END
 
 IDD_COLOR DIALOG 0, 0, 201, 92
@@ -1032,6 +1034,11 @@ BEGIN
 	IDS_THEME_DEFAULT				"Padrão"
 	IDS_THEME_DARK					"Escuro"
 	IDS_WHO_COPYNAME				"Copiar nome"
+	IDS_LANGUAGE_SYSTEM				"Padrão do sistema"
+	IDS_LANGUAGE_ENGLISH			"English"
+	IDS_LANGUAGE_GERMAN				"Deutsch"
+	IDS_LANGUAGE_PORTUGUESE			"Português"
+	IDS_LANGUAGE_RESTART			"O novo idioma será usado depois que você reiniciar o cliente Meridian 59."
 END
 
 
@@ -1226,6 +1233,8 @@ BEGIN
     CONTROL         "Rotierender Würfel",ID_SPINNING_CUBE,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,172,197,71,9
     LTEXT           "Thema:",IDC_STATIC,14,243,24,9
     COMBOBOX        IDC_THEME,42,241,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Sprache:",IDC_STATIC,112,243,30,9
+    COMBOBOX        IDC_LANGUAGE,144,241,99,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 END
 
 IDD_COLOR DIALOG 0, 0, 201, 92
@@ -2056,6 +2065,11 @@ BEGIN
 	IDS_THEME_DEFAULT				"Standard"
 	IDS_THEME_DARK					"Dunkel"
 	IDS_WHO_COPYNAME				"Name kopieren"
+	IDS_LANGUAGE_SYSTEM				"Systemstandard"
+	IDS_LANGUAGE_ENGLISH			"English"
+	IDS_LANGUAGE_GERMAN				"Deutsch"
+	IDS_LANGUAGE_PORTUGUESE			"Português"
+	IDS_LANGUAGE_RESTART			"Die neue Sprache wird nach einem Neustart des Meridian 59-Clients verwendet."
 END
 
 
@@ -2253,6 +2267,8 @@ BEGIN
     PUSHBUTTON      "&Profanity Options and Policy...",IDC_PROFANESETTINGS,102,208,142,12
     LTEXT           "Theme:",IDC_STATIC,14,226,24,9
     COMBOBOX        IDC_THEME,40,224,60,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Language:",IDC_STATIC,110,226,34,9
+    COMBOBOX        IDC_LANGUAGE,146,224,98,60,CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 END
 
 IDD_COLOR DIALOG 0, 0, 201, 92
@@ -3341,6 +3357,11 @@ BEGIN
 	IDS_THEME_DEFAULT				"Default"
 	IDS_THEME_DARK					"Dark"
 	IDS_WHO_COPYNAME				"Copy name"
+	IDS_LANGUAGE_SYSTEM				"System default"
+	IDS_LANGUAGE_ENGLISH			"English"
+	IDS_LANGUAGE_GERMAN				"Deutsch"
+	IDS_LANGUAGE_PORTUGUESE			"Português"
+	IDS_LANGUAGE_RESTART			"The new language will be used after you restart the Meridian 59 client."
 END
 
 

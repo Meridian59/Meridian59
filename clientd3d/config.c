@@ -78,6 +78,7 @@ static char INISpinningCube[]= "SpinningCube";
 static char INIHaloColor[]   = "HaloColor";
 static char INIColorCodes[]  = "ColorCodes";
 static char INITheme[]       = "Theme";
+static char INILanguage[]    = "Language";
 static char INIMapAnnotations[] = "MapAnnotations";
 static char INIMapTextZoomLimit[] = "MapTextZoomLimit";
 
@@ -379,6 +380,7 @@ void ConfigSave(void)
    WriteConfigInt(interface_section, INIHaloColor, config.halocolor, ini_file);
    WriteConfigInt(interface_section, INIColorCodes, config.colorcodes, ini_file);
    WriteConfigInt(interface_section, INITheme, static_cast<int>(config.theme), ini_file);
+   WriteConfigInt(interface_section, INILanguage, static_cast<int>(config.language), ini_file);
    WriteConfigInt(interface_section, INIMapAnnotations, config.map_annotations, ini_file);
    WriteConfigInt(interface_section, INIMapTextZoomLimit, config.map_text_zoom_limit, ini_file);
    
@@ -587,6 +589,35 @@ void TimeSettingsSave(int download_time)
 {
    config.download_time = download_time;
    WriteConfigInt(misc_section, INIDownload, config.download_time, ini_file);
+}
+
+/****************************************************************************/
+// ConfigLanguageLoad:  Read the UI language from the INI file and set the thread
+//   to load resources in that language.
+void ConfigLanguageLoad()
+{
+   int value = GetConfigInt(interface_section, INILanguage,
+                            static_cast<int>(Language::System), ini_file);
+   config.language = static_cast<Language>(value);
+
+   LANGID langid;
+   switch (config.language)
+   {
+   case Language::English:
+      langid = MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US);
+      break;
+   case Language::German:
+      langid = MAKELANGID(LANG_GERMAN, SUBLANG_NEUTRAL);
+      break;
+   case Language::Portuguese:
+      langid = MAKELANGID(LANG_PORTUGUESE, SUBLANG_NEUTRAL);
+      break;
+   default:
+      config.language = Language::System;
+      return;
+   }
+
+   SetThreadUILanguage(langid);
 }
 
 /* 32 bit replacements for 16-bit Windows functions */

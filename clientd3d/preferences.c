@@ -1107,6 +1107,13 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
     switch (message)
     {
     case WM_INITDIALOG:
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_THEME), GetString(hInst, IDS_THEME_DEFAULT));
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_THEME), GetString(hInst, IDS_THEME_DARK));
+
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_LANGUAGE), GetString(hInst, IDS_LANGUAGE_SYSTEM));
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_LANGUAGE), GetString(hInst, IDS_LANGUAGE_ENGLISH));
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_LANGUAGE), GetString(hInst, IDS_LANGUAGE_GERMAN));
+        ComboBox_AddString(GetDlgItem(hDlg, IDC_LANGUAGE), GetString(hInst, IDS_LANGUAGE_PORTUGUESE));
     case WM_USER_REINITDIALOG:
     {
         // Initialize dialog with current settings
@@ -1136,9 +1143,8 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
 
         CheckDlgButton(hDlg, IDC_COLORCODES, config.colorcodes);
 
-        ComboBox_AddString(GetDlgItem(hDlg, IDC_THEME), GetString(hInst, IDS_THEME_DEFAULT));
-        ComboBox_AddString(GetDlgItem(hDlg, IDC_THEME), GetString(hInst, IDS_THEME_DARK));
         ComboBox_SetCurSel(GetDlgItem(hDlg, IDC_THEME), static_cast<int>(config.theme));
+        ComboBox_SetCurSel(GetDlgItem(hDlg, IDC_LANGUAGE), static_cast<int>(config.language));
 
         Trackbar_SetRange(GetDlgItem(hDlg, IDC_SOUND_VOLUME), 0, CONFIG_MAX_VOLUME, FALSE);
         Trackbar_SetRange(GetDlgItem(hDlg, IDC_MUSIC_VOLUME), 0, CONFIG_MAX_VOLUME, FALSE);
@@ -1199,6 +1205,16 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
             {
                 config.theme = new_theme;
                 ThemeApply();
+            }
+
+            // If the selected language changes, we need to notify the user that a restart is required
+            HWND hLanguage = GetDlgItem(hDlg, IDC_LANGUAGE);
+            Language new_language = static_cast<Language>(ComboBox_GetCurSel(hLanguage));
+            if (new_language != config.language)
+            {
+                config.language = new_language;
+                MessageBox(hDlg, GetString(hInst, IDS_LANGUAGE_RESTART), GetString(hInst, IDS_NOTICE_TITLE),
+                           MB_OK | MB_ICONINFORMATION);
             }
 
             config.sound_volume = Trackbar_GetPos(GetDlgItem(hDlg, IDC_SOUND_VOLUME));

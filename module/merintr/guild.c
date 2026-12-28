@@ -83,7 +83,12 @@ void GuildConfigInitInfo(GuildConfigDialogStruct *info)
       psp[i].pfnCallback = NULL;
    }
 
-   PropertySheet(&psh);   
+   PropertySheet(&psh);
+
+   // Since PropertySheet() is modal, it doesn't return until the dialog is closed.
+   // Once it's fully closed, the guild shield window handle needs to be cleared.
+   // This prevents a late server reply from trying to draw on the destroyed shield window.
+   GuildShieldControl(nullptr);
 }
 /********************************************************************/
 int CALLBACK GuildConfigSheetInit(HWND hDlg, UINT uMsg, LPARAM lParam)

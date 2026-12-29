@@ -85,9 +85,11 @@ void GuildConfigInitInfo(GuildConfigDialogStruct *info)
 
    PropertySheet(&psh);
 
-   // Since PropertySheet() is modal, it doesn't return until the dialog is closed.
-   // Once it's fully closed, the guild shield window handle needs to be cleared.
-   // This prevents a late server reply from trying to draw on the destroyed shield window.
+   // The following call fixes a crash on Linux (using Wine) and is not needed in Windows.
+   // A guild shield reply from the server can arrive after the guild dialog closes.
+   // Clearing the shield handle stops the client from trying to draw into a
+   // destroyed dialog, which under Wine can result in a divide-by-zero crash.
+   // PropertySheet() is modal, so the handle is set to nullptr after the dialog closes.
    GuildShieldControl(nullptr);
 }
 /********************************************************************/

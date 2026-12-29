@@ -186,6 +186,15 @@ void StatsResetFont(void)
 }
 /************************************************************************/
 /*
+ * StatsBarHeight:  Return the height of a stat bar.  It depends on the modern stat
+ *   bars setting.
+ */
+int StatsBarHeight(void)
+{
+   return cinfo->config->modern_stat_bars ? STATS_BAR_HEIGHT_MODERN : STATS_BAR_HEIGHT;
+}
+/************************************************************************/
+/*
  * StatsChangeColor:  Called when user changes a color.
  */
 void StatsChangeColor(void)

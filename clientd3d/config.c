@@ -79,6 +79,7 @@ static char INIHaloColor[]   = "HaloColor";
 static char INIColorCodes[]  = "ColorCodes";
 static char INITheme[]       = "Theme";
 static char INILanguage[]    = "Language";
+static char INIModernStatBars[] = "ModernStatBars";
 static char INIMapAnnotations[] = "MapAnnotations";
 static char INIMapTextZoomLimit[] = "MapTextZoomLimit";
 
@@ -254,6 +255,7 @@ void ConfigLoad(void)
    config.colorcodes   = GetConfigInt(interface_section, INIColorCodes, true, ini_file);
    config.theme        = static_cast<Theme>(GetConfigInt(interface_section, INITheme,
                             static_cast<int>(Theme::Default), ini_file));
+   config.modern_stat_bars = GetConfigInt(interface_section, INIModernStatBars, false, ini_file);
    config.map_annotations = GetConfigInt(interface_section, INIMapAnnotations, true, ini_file);
    config.map_text_zoom_limit = GetConfigInt(interface_section, INIMapTextZoomLimit, 50, ini_file);
 
@@ -381,6 +383,7 @@ void ConfigSave(void)
    WriteConfigInt(interface_section, INIColorCodes, config.colorcodes, ini_file);
    WriteConfigInt(interface_section, INITheme, static_cast<int>(config.theme), ini_file);
    WriteConfigInt(interface_section, INILanguage, static_cast<int>(config.language), ini_file);
+   WriteConfigInt(interface_section, INIModernStatBars, config.modern_stat_bars, ini_file);
    WriteConfigInt(interface_section, INIMapAnnotations, config.map_annotations, ini_file);
    WriteConfigInt(interface_section, INIMapTextZoomLimit, config.map_text_zoom_limit, ini_file);
    

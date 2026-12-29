@@ -28,6 +28,7 @@ enum {
    FONT_MAP_LABEL,
    FONT_MAP_TEXT,
    FONT_MAP_ANNOTATIONS,    /* For annotations on the map & mini-map */
+   FONT_STATNUM_MODERN,     /* For numbers in modern stat bars */
    MAXFONTS,
 };
 

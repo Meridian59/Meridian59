@@ -14,6 +14,9 @@
  * GCS_SLIDER:     Draw slider under graph
  * GCS_LIMITBAR:   Draw "limit bar", showing maximum attainable value of graph
  * GCS_NUMBER:     Draw number showing actual value of graph position
+ * GCS_MODERN:     Draw graph as a modern stat bar while the player has that setting on.
+ *                 Without this style, the setting does not change the graph.
+ *                 A modern stat bar does not have a frame or a slider.
  *
  * Messages specific to graph custom control:
  * 
@@ -56,6 +59,7 @@
 #define GCS_SLIDER   0x0002L    /* Include to display slider */
 #define GCS_LIMITBAR 0x0004L    /* Include to display limit bar */
 #define GCS_NUMBER   0x0008L    /* Include to display numeric value of bar graph */
+#define GCS_MODERN   0x0010L    /* Include to follow the modern stat bars setting */
 
 /* Control-specific messages */
 #define GRPH_COLORSET (WM_USER + 1000)

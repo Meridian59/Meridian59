@@ -878,13 +878,17 @@ void InterfaceDrawElements(HDC hdc)
 /****************************************************************************/
 /*
  * InterfaceDrawBarBorder:  Draw border around a graph bar; the bar occupies
- *   the area "a" on hdc.
+ *   the area "a" on hdc.  Modern stat bars do not have a border, so this
+ *   function returns early while that setting is on.
  */
 void InterfaceDrawBarBorder( RawBitmap* prawbmpBackground, HDC hdc, AREA *a )
 {
   int i, x, y;
   InterfaceElement *e;
   bool vertical;
+
+  if (cinfo->config->modern_stat_bars)
+    return;
 
   elements[ELEMENT_BARRIGHT].x = a->cx;
 

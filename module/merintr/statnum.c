@@ -49,7 +49,7 @@ void StatsNumCreate(list_type stats)
          continue;
 
       s->hControl = CreateWindow(GraphCtlGetClassName(), NULL,
-                                 WS_CHILD | GCS_LIMITBAR | GCS_NUMBER,
+                                 WS_CHILD | GCS_LIMITBAR | GCS_NUMBER | GCS_MODERN,
                                  0, 0, 0, 0, hStats,
                                  NULL, hInst, NULL);
 
@@ -86,7 +86,8 @@ void StatsNumDestroy(list_type stats)
 }
 /************************************************************************/
 /*
- * StatsNumResize:  Called when main window resized.
+ * StatsNumResize:  Place the stat bars in the stats area, and hide the ones that do
+ *   not fit.  Show the scroll bar when some are hidden.
  */
 void StatsNumResize(list_type stats)
 {
@@ -149,8 +150,9 @@ void StatsNumResize(list_type stats)
       s->y = y;
       y += s->cy;
 
-      MoveWindow(s->hControl, x, s->y + (s->cy - STATS_BAR_HEIGHT) / 2,
-         stats_bar_width, STATS_BAR_HEIGHT, TRUE);
+      int bar_height = StatsBarHeight();
+      MoveWindow(s->hControl, x, s->y + (s->cy - bar_height) / 2,
+         stats_bar_width, bar_height, TRUE);
 
       // Only show graph bar if it's completely visible
       //	And Inventory is not selected.	ajw

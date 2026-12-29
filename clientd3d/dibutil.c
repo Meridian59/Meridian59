@@ -11,12 +11,36 @@
 
 #include "client.h"
 
+#include <cctype>
+#include <cstdint>
+#include <string_view>
+
 static BYTE magic[] = {0x42, 0x47, 0x46, 0x11};
 
 #define BGF_VERSION 10
 
+static constexpr uint64_t FNV1A_64_OFFSET_BASIS = 14695981039346656037ULL;
+static constexpr uint64_t FNV1A_64_PRIME = 1099511628211ULL;
+
 static bool DibOpenFileReal(const char *szFile, Bitmaps *b);
 static bool DibReadBits(file_node *f, PDIB pdib, int version);
+/************************************************************************/
+static uint64_t ComputeBgfUniqueId(std::string_view filename)
+{
+   size_t sep = filename.find_last_of("\\/");
+   std::string_view stem = (sep == std::string_view::npos) ? filename : filename.substr(sep + 1);
+   size_t dot = stem.rfind('.');
+   if (dot != std::string_view::npos)
+      stem = stem.substr(0, dot);
+
+   uint64_t hash = FNV1A_64_OFFSET_BASIS;
+   for (unsigned char ch : stem)
+   {
+      hash ^= static_cast<unsigned char>(std::toupper(ch));
+      hash *= FNV1A_64_PRIME;
+   }
+   return hash;
+}
 /************************************************************************/
 /*
  * DibOpenFile: Load the bitmaps in the file given by filename into the
@@ -33,8 +57,7 @@ bool DibOpenFileReal(const char *szFile, Bitmaps *b)
    DWORD   dwLen, dwBits;
    DWORD   width, height, xoffset, yoffset;
    BYTE    byte, num_hotspots, shrink;
-   int     i, j, size, offset, num_indices, temp, version, len;
-   const char *start, *end;
+   int     i, j, size, offset, num_indices, temp, version;
 
    if (!CliMappedFileOpenRead(szFile, &f))
       return false;
@@ -81,6 +104,10 @@ bool DibOpenFileReal(const char *szFile, Bitmaps *b)
    memset(b->pdibs, 0, size);
    
    // Read in bitmaps
+   uint64_t file_id = ComputeBgfUniqueId(szFile);
+   unsigned int unique_id = static_cast<unsigned int>(file_id & 0xFFFFFFFFULL);
+   unsigned int unique_id2 = static_cast<unsigned int>(file_id >> 32);
+
    b->size = 0;
    for (i=0; i < b->num_bitmaps; i++)
    {
@@ -121,40 +148,9 @@ bool DibOpenFileReal(const char *szFile, Bitmaps *b)
       b->pdibs[i]->numbers      = (char *) (DibPtr(b->pdibs[i]) + dwBits);
       b->pdibs[i]->hotspots     = (POINT *) (b->pdibs[i]->numbers + num_hotspots * sizeof(BYTE));
       b->pdibs[i]->shrink       = shrink;
-//	  b->pdibs[i]->uniqueID		= (unsigned int)(b->pdibs[i]) + i;
-
-	  // build the unique id.  this is just the raw file name with the path and extension stripped out
-	  start = end = 0;
-
-	  start = strrchr(szFile, '\\');
-	  if (start)
-		  start++;
-	  else
-		  start = szFile;
-
-	  end = strstr(szFile, ".bgf");
-	  len = (int) (end - start);
-
-    int	j;
-    char	string[32];
-    
-    strcpy(string, start);
-    strupr(string);
-    
-    b->pdibs[i]->uniqueID = 0;
-    b->pdibs[i]->uniqueID2 = 0;
-    
-    for (j = 0; j < std::min(len, 4); j++)
-    {
-      b->pdibs[i]->uniqueID |= string[j] << (j * 8);
-    }
-    
-    for (; j < len; j++)
-    {
-      b->pdibs[i]->uniqueID2 |= start[j] << ((j - 4) * 8);
-    }
-    
-    b->pdibs[i]->frame = i;
+      b->pdibs[i]->uniqueID     = unique_id;
+      b->pdibs[i]->uniqueID2    = unique_id2;
+      b->pdibs[i]->frame        = i;
       
       // read in the hotspots
       for (j=0; j < num_hotspots; j++)

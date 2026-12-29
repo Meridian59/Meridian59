@@ -34,9 +34,9 @@ resources:
    WeapAttSpellCaster_vertigo_desc = \
       "The world tilts and sways around this weapon."
    WeapAttSpellCaster_forget_desc = \
-      "The weapon looks oddly unfamiliar each time you see it."
+      "Surely you have never laid eyes upon this weapon before."
    WeapAttSpellCaster_dishonor_desc = \
-      "This weapon weighs the worth of all it strikes."
+      "This weapon seems to judge you when you look at it."
    WeapAttSpellCaster_dm = "spellcaster"
 
 classvars:
@@ -66,15 +66,20 @@ messages:
    }
 
    AppendDesc(oItem = $, lData = $, iFakeData = 0, iFakePower = 0)
-   "Appends the description of the spell this weapon casts.  A faked "
-   "attribute uses the spell number in iFakeData, or the general "
-   "description when it has none."
+   "Append the description for this weapon's spell to the temp string.  A "
+   "real spellcaster weapon uses the spell it casts.  A fake one created "
+   "with the artifice spell uses the fake spell data."
    {
-      local iSpell = iFakeData;
+      local iSpell;
 
-      if lData <> $ AND IsList(lData) AND Length(lData) >= 2
+      % Only a real spellcaster weapon has lData
+      if lData <> $
       {
          iSpell = Send(Nth(lData,2),@GetSpellNum);
+      }
+      else
+      {
+         iSpell = iFakeData;
       }
 
       AppendTempString(Send(self,@GetSpellDesc,#iSpell=iSpell));
@@ -83,8 +88,8 @@ messages:
    }
 
    GetSpellDesc(iSpell = 0)
-   "Returns the description for a spell number.  A spell number with no "
-   "line of its own gets the general description."
+   "Return the description for a specific spell assigned to this weapon "
+   "attribute.  Return the general description if there isn't a match."
    {
       if iSpell = SID_DEMENT { return WeapAttSpellCaster_dement_desc; }
       if iSpell = SID_ENFEEBLE { return WeapAttSpellCaster_enfeeble_desc; }
@@ -99,8 +104,7 @@ messages:
    }
 
    FakeAttData()
-   "Returns the number of a spell this attribute can cast, picked at "
-   "random."
+   "Return the number of a random spell this attribute can cast."
    {
       local lSpells = Send(self,@GetSpellChances);
 

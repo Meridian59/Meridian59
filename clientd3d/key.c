@@ -106,7 +106,12 @@ void KeyRemoveTable(int game_state, KeyTable table)
    entry.state = game_state;
    entry.table = table;
 
-   key_tables = list_delete_item(key_tables, table, CompareKeyTableListEntries);
+   while (KeyTableListEntry *found = static_cast<KeyTableListEntry *>(
+             list_find_item(key_tables, &entry, CompareKeyTableListEntries)))
+   {
+      key_tables = list_delete_item(key_tables, &entry, CompareKeyTableListEntries);
+      SafeFree(found);
+   }
 }
 /************************************************************************/
 bool CompareKeyTableListEntries(void *p1, void *p2)

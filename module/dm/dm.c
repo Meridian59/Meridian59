@@ -85,6 +85,7 @@ void WINAPI GetModuleInfo(ModuleInfo *info, ClientInfo *client_info)
 void WINAPI ModuleExit(void)
 {
    exiting = true;
+   KeyRemoveTable(GAME_PLAY, dm_key_table);
    PostMessage(cinfo->hMain, BK_MODULEUNLOAD, 0, MODULE_ID);
 }
 /****************************************************************************/

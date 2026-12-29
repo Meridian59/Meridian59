@@ -619,6 +619,8 @@ void WINAPI GetModuleInfo(ModuleInfo *info, ClientInfo *client_info)
 void WINAPI ModuleExit(void)
 {
    KeyRemoveTable(GAME_PLAY, interface_key_table);
+   KeyRemoveTable(GAME_PLAY, gCustomKeys);
+   KeyRemoveTable(GAME_PLAY, gQuickChatTable);
    KeyRemoveTable(GAME_SELECT, select_key_table);
 
    FreeVerbAliases();

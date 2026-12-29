@@ -433,6 +433,7 @@
 #define ID_SPINNING_CUBE                1220
 #define IDC_THEME                       1221
 #define IDC_LANGUAGE                    1222
+#define IDC_MODERN_STAT_BARS            1223
 #define ID_GAME_EXIT                    3002
 #define ID_FONT_MAIL                    3014
 #define ID_FONT_LIST                    3015
@@ -654,7 +655,7 @@
 #ifndef APSTUDIO_READONLY_SYMBOLS
 #define _APS_NEXT_RESOURCE_VALUE        301
 #define _APS_NEXT_COMMAND_VALUE         3513
-#define _APS_NEXT_CONTROL_VALUE         1223
+#define _APS_NEXT_CONTROL_VALUE         1224
 #define _APS_NEXT_SYMED_VALUE           105
 #endif
 #endif

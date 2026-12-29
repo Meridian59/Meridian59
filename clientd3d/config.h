@@ -140,6 +140,7 @@ typedef struct {
    bool gpuEfficiency;
    bool show_inventory_rarity;   /* Add inventory item rarity symbols? */
    Language language;
+   bool modern_stat_bars;        /* Draw stat bars in the modern style? */
 } Config;
 
 void ConfigInit(void);

@@ -18,9 +18,22 @@
 #include "client.h"
 #include "merintr.h"
 
-#define STAT_VIGOR 3         // Position in main stat group of vigor stat
+// Position of each stat within the main stat group
+enum {
+   STAT_HEALTH = 1,
+   STAT_MANA   = 2,
+   STAT_VIGOR  = 3,
+};
 
 #define STAT_EMERGENCY_COLOR   RGB(255, 0, 0)   // Draw critical stats in this color when low
+
+// Modern stat bar colors.  BAR is the full part.  LIMIT is the part that can refill.
+static const COLORREF MODERN_HEALTH_BAR   = RGB(220, 53, 69);
+static const COLORREF MODERN_HEALTH_LIMIT = RGB(132, 32, 41);
+static const COLORREF MODERN_MANA_BAR     = RGB(13, 110, 253);
+static const COLORREF MODERN_MANA_LIMIT   = RGB(8, 66, 152);
+static const COLORREF MODERN_VIGOR_BAR    = RGB(255, 193, 7);
+static const COLORREF MODERN_VIGOR_LIMIT  = RGB(102, 77, 3);
 
 #define STAT_TOOLTIP_BASE 100  // Base for tooltip IDs
 
@@ -71,7 +84,7 @@ void StatsMainReceive(list_type stats)
 	 continue;
       
       s->hControl = CreateWindow(GraphCtlGetClassName(), NULL,
-				 WS_CHILD | WS_VISIBLE | GCS_LIMITBAR | GCS_NUMBER,
+				 WS_CHILD | WS_VISIBLE | GCS_LIMITBAR | GCS_NUMBER | GCS_MODERN,
 				 0, 0, 0, 0, cinfo->hMain,
 				 NULL, hInst, NULL);
 
@@ -123,23 +136,19 @@ void StatsMainDestroy(void)
  */
 void StatsMainChange(Statistic *s)
 {
-   int old_vigor;
-
    SendMessage(s->hControl, GRPH_RANGESET, s->numeric.min, s->numeric.max);
    SendMessage(s->hControl, GRPH_POSSET, 0, s->numeric.value);
    SendMessage(s->hControl, GRPH_LIMITSET, 0, s->numeric.current_max);
 
    if (s->num == STAT_VIGOR)
    {
-      old_vigor = pinfo.vigor;
+      bool was_low = (pinfo.vigor < MIN_VIGOR);
       pinfo.vigor = s->numeric.value;
+      bool is_low = (pinfo.vigor < MIN_VIGOR);
 
-      // Set color of graph if vigor is very low
-      if (pinfo.vigor < MIN_VIGOR && old_vigor >= MIN_VIGOR)
-         SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_BAR, STAT_EMERGENCY_COLOR);
-
-      if (pinfo.vigor >= MIN_VIGOR && old_vigor < MIN_VIGOR)
-         SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_BAR, GetColor(COLOR_BAR1));
+      // The bar changes color when vigor becomes low, and again when it recovers
+      if (is_low != was_low)
+         StatsMainSetColor(s);
    }
 }
 
@@ -159,13 +168,13 @@ void StatsMainRedraw(void)
    obj = ObjectGetBlank();
 
    a.x    = stat_x;
-   a.cx   = STAT_ICON_SIZE;
 
    for (l = main_stats; l != NULL; l = l->next)
    {
       Statistic *s = (Statistic *) (l->data);
 
       a.y    = s->y;
+      a.cx   = s->cy;   // The icon is drawn in a square
       a.cy   = s->cy;
 
       obj->icon_res = s->name_res;
@@ -219,7 +228,7 @@ void StatsMainMove(void)
 	 continue;
 
       MoveWindow(s->hControl, stat_bar_x, s->y + STATS_MAIN_SPACING, 
-		 stat_width, STATS_BAR_HEIGHT, TRUE);
+		 stat_width, StatsBarHeight(), TRUE);
 
       // Move tooltip
       ti.uId    = STAT_TOOLTIP_BASE + count;
@@ -262,14 +271,39 @@ void StatsMainChangeColor(void)
 }
 /************************************************************************/
 /*
- * StatsMainSetColor:  Set colors for a single graph control in a stat.
+ * StatsMainSetColor:  Set colors for a single graph control in a stat.  Each modern
+ *   stat bar has a different color.  The original bars share one color.  Low vigor
+ *   has a warning color in both styles.
  */
 void StatsMainSetColor(Statistic *s)
 {
    if (s->numeric.tag != STAT_INT)
       return;
    
-   SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_BAR, GetColor(COLOR_BAR1));
-   SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_LIMITBAR, GetColor(COLOR_BAR2));
+   COLORREF bar = GetColor(COLOR_BAR1);
+   COLORREF limit = GetColor(COLOR_BAR2);
+   if (cinfo->config->modern_stat_bars)
+   {
+      switch (s->num)
+      {
+      case STAT_HEALTH:
+         bar = MODERN_HEALTH_BAR;
+         limit = MODERN_HEALTH_LIMIT;
+         break;
+      case STAT_MANA:
+         bar = MODERN_MANA_BAR;
+         limit = MODERN_MANA_LIMIT;
+         break;
+      case STAT_VIGOR:
+         bar = MODERN_VIGOR_BAR;
+         limit = MODERN_VIGOR_LIMIT;
+         break;
+      }
+   }
+   if (s->num == STAT_VIGOR && pinfo.vigor < MIN_VIGOR)
+      bar = STAT_EMERGENCY_COLOR;
+
+   SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_BAR, bar);
+   SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_LIMITBAR, limit);
    SendMessage(s->hControl, GRPH_COLORSET, GRAPHCOLOR_BKGND, GetColor(COLOR_BAR3));   
 }

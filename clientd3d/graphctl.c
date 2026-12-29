@@ -26,6 +26,16 @@
 #define GRAPHDEFVAL   50
 #define GRAPHDEFLIMIT 50
 
+/* Modern stat bars */
+static const int MODERN_EDGE           = 1;    // Background visible around the bars
+static const int MODERN_CORNER_SIZE    = 6;    // Size of the corner's curve
+static const int MODERN_BOTTOM_PERCENT = 60;   // Brightness of a bar's bottom row
+static const int MODERN_NUMBER_GAP     = 1;    // Space between bar and number
+static const int MODERN_SHADOW_OFFSET  = 1;    // Shadow's distance, right and down
+static const COLORREF MODERN_BACKGROUND_COLOR = RGB(0, 0, 0);
+static const COLORREF MODERN_NUMBER_COLOR     = RGB(255, 255, 255);
+static const COLORREF MODERN_SHADOW_COLOR     = RGB(0, 0, 0);
+
 /* Default colors, in order of GRAPHCOLOR_ constants */
 static WORD color_defaults[GRAPH_NUMCOLORS] = {
    COLOR_WINDOWFRAME,
@@ -57,6 +67,11 @@ static void GraphCtlLButtonDown(HWND hwnd, BOOL fDoubleClick, int x, int y, UINT
 static void GraphCtlLButtonUp(HWND hwnd, int x, int y, UINT keyFlags);
 static bool GraphCtlCreate(HWND hwnd, LPCREATESTRUCT lpCreateStruct);
 static void GraphCtlPaint(HWND hwnd);
+static void GraphCtlPaintModern(HWND hwnd, const GraphCtlStruct *info);
+static int GraphCtlValueToX(const GraphCtlStruct *info, const RECT *area, int value);
+static void GraphCtlClipRoundCorners(HDC hdc, const RECT *area);
+static void GraphCtlDrawModernBar(HDC hdc, const RECT *area, COLORREF color);
+static void GraphCtlDrawModernNumber(HDC hdc, const RECT *area, int bar_end, int value);
 static void GraphCtlMouseMove(HWND hwnd, int x, int y, UINT keyFlags);
 static void GraphCtlKey(HWND hwnd, UINT vk, BOOL fDown, int cRepeat, UINT flags);
 static long GraphCtlMessages(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -251,6 +266,10 @@ void GraphCtlKey(HWND hwnd, UINT vk, BOOL fDown, int cRepeat, UINT flags)
    }
 }
 /*****************************************************************************/
+/*
+ * GraphCtlPaint:  Draw the graph.  A graph with the GCS_MODERN style is drawn as a
+ *   modern stat bar while the player has that setting on.
+ */
 void GraphCtlPaint(HWND hwnd)
 {
    PAINTSTRUCT ps;
@@ -271,6 +290,12 @@ void GraphCtlPaint(HWND hwnd)
 
 
    info = (GraphCtlStruct *) GetWindowLongPtr(hwnd, GWL_GRAPHCTLMEM);
+   if ((info->style & GCS_MODERN) && config.modern_stat_bars)
+   {
+      GraphCtlPaintModern(hwnd, info);
+      return;
+   }
+
    hdc = BeginPaint(hwnd, &ps);
 
    SelectPalette(hdc, hPal, FALSE);
@@ -400,6 +425,134 @@ void GraphCtlPaint(HWND hwnd)
    for (i=0; i < GRAPH_NUMCOLORS; i++)
       DeleteObject(pens[i]);
    DeleteObject(bar_brush);
+}
+/*****************************************************************************/
+/*
+ * GraphCtlPaintModern:  Draw the graph as a modern stat bar.  Each step draws on
+ *   top of the one before it:
+ *   1. The background, which stays visible where the bar is empty
+ *   2. The limit bar, up to the limit value
+ *   3. The value bar, up to the current value
+ *   4. The number
+ */
+void GraphCtlPaintModern(HWND hwnd, const GraphCtlStruct *info)
+{
+   PAINTSTRUCT ps;
+   HDC hdc = BeginPaint(hwnd, &ps);
+
+   RECT area;
+   GetClientRect(hwnd, &area);
+
+   GraphCtlClipRoundCorners(hdc, &area);
+   HBRUSH background = CreateSolidBrush(MODERN_BACKGROUND_COLOR);
+   FillRect(hdc, &area, background);
+   DeleteObject(background);
+
+   // Leave a thin edge of background around the bars
+   InflateRect(&area, -MODERN_EDGE, -MODERN_EDGE);
+   RECT bar = area;
+
+   if ((info->style & GCS_LIMITBAR) && info->limit_value > info->current_value)
+   {
+      bar.right = GraphCtlValueToX(info, &area, info->limit_value);
+      GraphCtlDrawModernBar(hdc, &bar, info->colors[GRAPHCOLOR_LIMITBAR]);
+   }
+
+   bar.right = GraphCtlValueToX(info, &area, info->current_value);
+   GraphCtlDrawModernBar(hdc, &bar, info->colors[GRAPHCOLOR_BAR]);
+
+   // The number can be outside the bar, so stop clipping
+   SelectClipRgn(hdc, NULL);
+   if (info->style & GCS_NUMBER)
+      GraphCtlDrawModernNumber(hdc, &area, bar.right, info->current_value);
+
+   EndPaint(hwnd, &ps);
+}
+/*****************************************************************************/
+/*
+ * GraphCtlValueToX:  Return how far right a bar in area goes to show value.  The
+ *   graph's minimum is the left side of area, and its maximum the right side.
+ */
+int GraphCtlValueToX(const GraphCtlStruct *info, const RECT *area, int value)
+{
+   if (info->min_value == info->max_value)
+      return area->right;
+
+   value = std::clamp(value, info->min_value, info->max_value);
+   return area->left + MulDiv(area->right - area->left, value - info->min_value,
+                              info->max_value - info->min_value);
+}
+/*****************************************************************************/
+/*
+ * GraphCtlClipRoundCorners:  Keep later drawing on hdc inside area, with round
+ *   corners.  Replaces the clip region of hdc.
+ */
+void GraphCtlClipRoundCorners(HDC hdc, const RECT *area)
+{
+   // CreateRoundRectRgn leaves out the last column and the last row, so add 1
+   HRGN shape = CreateRoundRectRgn(area->left, area->top,
+                                   area->right + 1, area->bottom + 1,
+                                   MODERN_CORNER_SIZE, MODERN_CORNER_SIZE);
+   SelectClipRgn(hdc, shape);
+   DeleteObject(shape);
+}
+/*****************************************************************************/
+/*
+ * GraphCtlDrawModernBar:  Draw a bar that fills area, with round corners.  The top
+ *   row is lighter than color, and the rows below it get darker toward the bottom.
+ */
+void GraphCtlDrawModernBar(HDC hdc, const RECT *area, COLORREF color)
+{
+   int r = GetRValue(color), g = GetGValue(color), b = GetBValue(color);
+   int height = area->bottom - area->top;
+
+   GraphCtlClipRoundCorners(hdc, area);
+
+   for (int i = 0; i < height; i++)
+   {
+      COLORREF row_color;
+      if (i == 0)
+      {
+         // Halfway to white
+         row_color = RGB((r + 255) / 2, (g + 255) / 2, (b + 255) / 2);
+      }
+      else
+      {
+         // Darker on each row, down to MODERN_BOTTOM_PERCENT on the last one
+         int percent = 100 - (100 - MODERN_BOTTOM_PERCENT) * i / (height - 1);
+         row_color = RGB(r * percent / 100, g * percent / 100, b * percent / 100);
+      }
+
+      RECT row = { area->left, area->top + i, area->right, area->top + i + 1 };
+      HBRUSH brush = CreateSolidBrush(row_color);
+      FillRect(hdc, &row, brush);
+      DeleteObject(brush);
+   }
+}
+/*****************************************************************************/
+/*
+ * GraphCtlDrawModernNumber:  Draw value just right of bar_end, or just left of it
+ *   when there is no room in area.  The number has a shadow.
+ */
+void GraphCtlDrawModernNumber(HDC hdc, const RECT *area, int bar_end, int value)
+{
+   std::string text = std::to_string(value);
+   int len = (int) text.length();
+
+   SIZE size;
+   SelectObject(hdc, GetFont(FONT_STATNUM_MODERN));
+   GetTextExtentPoint32(hdc, text.c_str(), len, &size);
+
+   int x = bar_end + MODERN_NUMBER_GAP;
+   if (x + size.cx > area->right)
+      x = bar_end - size.cx - MODERN_NUMBER_GAP;
+   int y = (area->top + area->bottom - size.cy) / 2;
+
+   SetBkMode(hdc, TRANSPARENT);
+   SetTextColor(hdc, MODERN_SHADOW_COLOR);
+   TextOut(hdc, x + MODERN_SHADOW_OFFSET, y + MODERN_SHADOW_OFFSET, text.c_str(), len);
+   SetTextColor(hdc, MODERN_NUMBER_COLOR);
+   TextOut(hdc, x, y, text.c_str(), len);
 }
 /*****************************************************************************/
 /*

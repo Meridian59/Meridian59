@@ -61,6 +61,12 @@ flowchart LR
     style D fill:#333,color:#fff
 ```
 
+## Stat bars
+
+The graph control (`clientd3d/graphctl.c`) draws the health, mana, and vigor bars and the character stat bars.  Every theme needs values for the bar colors in its color table (`clientd3d/color.c`).
+
+Modern stat bars are a setting in Preferences, separate from the theme.  When the setting is on, the health, mana, and vigor bars use the modern stat bar colors (`module/merintr/statmain.c`) instead of the theme's bar colors.  The character stat bars still use the theme's bar colors.
+
 ## Per-module bitmap resolvers
 
 Each module owns its own bitmap IDs in its own `resource.h`.  The ID values are not shared across modules, so each module ships its own resolver:

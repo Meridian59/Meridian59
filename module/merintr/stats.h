@@ -19,7 +19,8 @@
 #define STATUS_SPACING      3
 #define STATUS_BUTTON_SPACING      1 // was 5
 
-#define STATS_BAR_HEIGHT    12
+static const int STATS_BAR_HEIGHT        = 12;
+static const int STATS_BAR_HEIGHT_MODERN = 15;
 
 // Numbers for groups of statistics Equate with value returned from StatsGetCurrentGroup()
 // NOTE: These values are matched to server-side values - seen in user.kod for example
@@ -68,6 +69,7 @@ void StatsCreate(HWND hParent);
 void StatsDestroy(void);
 void StatsResize(int xsize, int ysize, AREA *view);
 void StatsResetFont(void);
+int  StatsBarHeight(void);
 void StatsChangeColor(void);
 bool StatsDrawNumItem(HWND hwnd, const DRAWITEMSTRUCT *lpdis);
 void StatsSetFocus(bool forward);

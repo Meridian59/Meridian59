@@ -1145,6 +1145,7 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
 
         ComboBox_SetCurSel(GetDlgItem(hDlg, IDC_THEME), static_cast<int>(config.theme));
         ComboBox_SetCurSel(GetDlgItem(hDlg, IDC_LANGUAGE), static_cast<int>(config.language));
+        CheckDlgButton(hDlg, IDC_MODERN_STAT_BARS, config.modern_stat_bars);
 
         Trackbar_SetRange(GetDlgItem(hDlg, IDC_SOUND_VOLUME), 0, CONFIG_MAX_VOLUME, FALSE);
         Trackbar_SetRange(GetDlgItem(hDlg, IDC_MUSIC_VOLUME), 0, CONFIG_MAX_VOLUME, FALSE);
@@ -1207,6 +1208,15 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
                 ThemeApply();
             }
 
+            temp = IsDlgButtonChecked(hDlg, IDC_MODERN_STAT_BARS);
+            bool stat_bars_changed = (temp != config.modern_stat_bars);
+            config.modern_stat_bars = temp;
+            if (stat_bars_changed)
+            {
+                // This setting changes the colors of the health, mana, and vigor bars
+                ModuleEvent(EVENT_COLORCHANGED, COLOR_BAR1, GetColor(COLOR_BAR1));
+            }
+
             // If the selected language changes, we need to notify the user that a restart is required
             HWND hLanguage = GetDlgItem(hDlg, IDC_LANGUAGE);
             Language new_language = static_cast<Language>(ComboBox_GetCurSel(hLanguage));
@@ -1228,7 +1238,7 @@ static INT_PTR CALLBACK CommonPreferencesDlgProc(HWND hDlg, UINT message, WPARAM
             }
             
             // Redraw main window to reflect new settings
-            if (toolbar_changed || lagbox_changed)
+            if (toolbar_changed || lagbox_changed || stat_bars_changed)
             {
               ResizeAll();
             }

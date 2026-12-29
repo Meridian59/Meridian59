@@ -38,6 +38,7 @@ void DisableGameMenus(void)
 /****************************************************************************/
 /*
  * MenuDisplaySettings:  Set checks in main menu to reflect configuration settings.
+ *   Gray out items that do not apply to the current settings.
  */
 void MenuDisplaySettings(HWND hwnd)
 {
@@ -46,6 +47,11 @@ void MenuDisplaySettings(HWND hwnd)
    CheckMenuItem(menu, ID_OPTIONS_SAVEEXIT, config.save_settings ? MF_CHECKED : MF_UNCHECKED);
    CheckMenuItem(menu, ID_OPTIONS_MUSIC, config.play_music ? MF_CHECKED : MF_UNCHECKED);
    CheckMenuItem(menu, ID_OPTIONS_SOUND, config.play_sound ? MF_CHECKED : MF_UNCHECKED);
+
+   // Modern stat bars do not use the bar background and bar number colors
+   UINT bar_color_state = config.modern_stat_bars ? MF_GRAYED : MF_ENABLED;
+   EnableMenuItem(menu, ID_COLOR_BAR3, bar_color_state);
+   EnableMenuItem(menu, ID_COLOR_BAR4, bar_color_state);
 }
 /****************************************************************************/
 /*

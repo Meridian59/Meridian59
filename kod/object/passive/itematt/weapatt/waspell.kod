@@ -27,6 +27,16 @@ constants:
 resources:
 
    WeapAttSpellCaster_desc = "Mystical energy flits about this weapon."      
+   WeapAttSpellCaster_dement_desc = \
+      "Strange whispers come from within this weapon."
+   WeapAttSpellCaster_enfeeble_desc = \
+      "A draining weakness seeps from this weapon."
+   WeapAttSpellCaster_vertigo_desc = \
+      "The world tilts and sways around this weapon."
+   WeapAttSpellCaster_forget_desc = \
+      "Surely you have never laid eyes upon this weapon before."
+   WeapAttSpellCaster_dishonor_desc = \
+      "This weapon seems to judge you when you look at it."
    WeapAttSpellCaster_dm = "spellcaster"
 
 classvars:
@@ -53,6 +63,52 @@ messages:
                [SID_VERTIGO, 20], [SID_FORGET, 20],
                [SID_MARK_OF_DISHONOR, 20]
              ];
+   }
+
+   AppendDesc(oItem = $, lData = $, iFakeData = 0, iFakePower = 0)
+   "Append the description for this weapon's spell to the temp string.  A "
+   "real spellcaster weapon uses the spell it casts.  A fake one created "
+   "with the artifice spell uses the fake spell data."
+   {
+      local iSpell;
+
+      % Only a real spellcaster weapon has lData
+      if lData <> $
+      {
+         iSpell = Send(Nth(lData,2),@GetSpellNum);
+      }
+      else
+      {
+         iSpell = iFakeData;
+      }
+
+      AppendTempString(Send(self,@GetSpellDesc,#iSpell=iSpell));
+
+      return;
+   }
+
+   GetSpellDesc(iSpell = 0)
+   "Return the description for a specific spell assigned to this weapon "
+   "attribute.  Return the general description if there isn't a match."
+   {
+      if iSpell = SID_DEMENT { return WeapAttSpellCaster_dement_desc; }
+      if iSpell = SID_ENFEEBLE { return WeapAttSpellCaster_enfeeble_desc; }
+      if iSpell = SID_VERTIGO { return WeapAttSpellCaster_vertigo_desc; }
+      if iSpell = SID_FORGET { return WeapAttSpellCaster_forget_desc; }
+      if iSpell = SID_MARK_OF_DISHONOR
+      {
+         return WeapAttSpellCaster_dishonor_desc;
+      }
+
+      return vrDesc;
+   }
+
+   FakeAttData()
+   "Return the number of a random spell this attribute can cast."
+   {
+      local lSpells = Send(self,@GetSpellChances);
+
+      return First(Nth(lSpells,Random(1,Length(lSpells))));
    }
 
 

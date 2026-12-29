@@ -1,5 +1,10 @@
 # Change Log
 
+## [2.0.1] - 2026-12-29
+
+### Fixed
+- `Debug` is highlighted as a built-in
+
 ## [2.0.0] - 2026-10-30
 
 ### Fixed

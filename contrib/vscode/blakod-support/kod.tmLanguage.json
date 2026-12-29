@@ -83,7 +83,6 @@
 				{ "include": "#keywords" },
 				{ "include": "#constants" },
 				{ "include": "#numbers" },
-				{ "include": "#debug-call" },
 				{ "include": "#builtins" },
 				{ "include": "#classes" },
 				{ "include": "#messages" },
@@ -108,13 +107,9 @@
 			"name": "constant.numeric.kod",
 			"match": "(?i)\\b0x[0-9a-f]+\\b|\\b[0-9]+\\b"
 		},
-		"debug-call": {
-			"name": "invalid.kod",
-			"match": "(?i)\\bDebug\\b(?=\\s*\\()"
-		},
 		"builtins": {
 			"name": "support.function.kod",
-			"match": "(?i)\\b(Abs|AddPacket|AddTableEntry|AppendTempString|Bound|BuildString|CanMoveInRoom|CanMoveInRoomFine|ClearPacket|ClearTempString|Cons|Create|CreateString|CreateTable|CreateTimer|DeleteTable|DeleteTableEntry|DeleteTimer|DelListElem|DumpStack|FindListElem|First|GetClass|GetInactiveTime|GetTableEntry|GetTempString|GetTime|GetTimeRemaining|IsClass|IsList|IsObject|IsPointInSector|Length|List|LoadRoom|MinigameNumberToString|MinigameStringToNumber|MoveListElem|Nth|ParseString|Post|Random|RecycleUser|Rest|RoomData|Send|SendCopyPacket|SendPacket|SendWebhook|SetFirst|SetNth|SetResource|SetString|Sqrt|StringConsistsOf|StringContain|StringEqual|StringLength|StringSubstitute)\\b(?=\\s*\\()"
+			"match": "(?i)\\b(Abs|AddPacket|AddTableEntry|AppendTempString|Bound|BuildString|CanMoveInRoom|CanMoveInRoomFine|ClearPacket|ClearTempString|Cons|Create|CreateString|CreateTable|CreateTimer|Debug|DeleteTable|DeleteTableEntry|DeleteTimer|DelListElem|DumpStack|FindListElem|First|GetClass|GetInactiveTime|GetTableEntry|GetTempString|GetTime|GetTimeRemaining|IsClass|IsList|IsObject|IsPointInSector|Length|List|LoadRoom|MinigameNumberToString|MinigameStringToNumber|MoveListElem|Nth|ParseString|Post|Random|RecycleUser|Rest|RoomData|Send|SendCopyPacket|SendPacket|SendWebhook|SetFirst|SetNth|SetResource|SetString|Sqrt|StringConsistsOf|StringContain|StringEqual|StringLength|StringSubstitute)\\b(?=\\s*\\()"
 		},
 		"classes": {
 			"name": "support.class.kod",

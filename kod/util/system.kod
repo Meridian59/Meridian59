@@ -2516,6 +2516,18 @@ messages:
       return TRUE;
    }
 
+   RecreateAllRoomPeriodicSounds()
+   "Recompute background sound lists for all rooms"
+   {
+      local i;
+
+      for i in plRooms
+      {
+         Send(i, @RecreatePeriodicSounds);
+      }
+      return;
+   }
+
 
    DeleteRoom(what = $)
    "Called by the room when it is deleted, so we can remove it from our list of rooms."
@@ -6743,6 +6755,9 @@ messages:
       % https://github.com/Meridian59/Meridian59/pull/1637
       Send(self, @RecalcLightAndWeather);
       Send(self, @SetGlobalWeather, #iWeather=WEATHER_CLEAR);
+
+      % https://github.com/Meridian59/Meridian59/pull/1631
+      Send(self, @RecreateAllRoomPeriodicSounds);
 
       return;
    }

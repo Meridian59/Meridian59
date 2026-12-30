@@ -584,6 +584,15 @@ messages:
       return;
    }
 
+   RecreatePeriodicSounds()
+   "Clear and then re-create the periodic sounds list"
+   {
+      plPeriodic_sounds = $;
+      piPeriodic_sounds = 20000;
+      Send(self, @CreatePeriodicSounds);
+      return;
+   }
+
    PeriodicSoundTimer()
    {
       local i, rSound, iFlags, iSoundX, iSoundY, iTime;

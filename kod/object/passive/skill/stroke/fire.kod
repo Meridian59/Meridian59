@@ -30,6 +30,9 @@ resources:
    fire_skill_intro = "Weaponcraft Lv. 4: Key to mastering any type of missile weapon."
    fire_no_ammo = "You have no ammunition for this weapon ready!"
 
+   fire_sound_one_rsc = bow_twang1.ogg
+   fire_sound_two_rsc = bow_twang2.ogg
+
 classvars:
 
    vrName = fire_name_rsc
@@ -154,10 +157,21 @@ messages:
       send(who,@MsgSendUser,#message_rsc=fire_new_ammo,
         #parm1=send(oAmmo,@GetName));
 
-      send(send(who,@GetOwner),@SomethingShot,#who=who,
+      local oRoom = Send(who,@GetOwner);
+
+      Send(oRoom,@SomethingShot,#who=who,
         #target=send(who,@GetKillTarget), #projectile=oAmmo);
 
       send(oAmmo,@SubtractNumber,#number=1);
+
+      if Random(1,2) = 1
+      {
+         Send(oRoom,@SomethingWaveRoom,#what=who,#wave_rsc=fire_sound_one_rsc,#cutoff_radius=4);
+      }
+      else
+      {
+         Send(oRoom,@SomethingWaveRoom,#what=who,#wave_rsc=fire_sound_two_rsc,#cutoff_radius=4);
+      }
 
       propagate;
    }

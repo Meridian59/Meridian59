@@ -28,6 +28,8 @@ resources:
      "Enough hot soup to feed an army of adventurers."
    soup_got_one = "You ladle a steamy bowlful of soup for yourself."
 
+   soup_sound_rsc = soup_eat.ogg
+
 classvars:
 
    vrName = soup_name_rsc
@@ -39,6 +41,8 @@ classvars:
    vrDisp_desc = soup_disp_desc
 
    vrName_plural = soup_name_plural_rsc
+
+   vrEat_wav = soup_sound_rsc
 
    viBulk = 9
    viWeight = 9

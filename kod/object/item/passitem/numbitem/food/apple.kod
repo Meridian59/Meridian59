@@ -25,6 +25,8 @@ resources:
 
    apple_name_plural_rsc = "apples"
 
+   apple_sound_rsc = apple_eat.ogg
+
 classvars:
 
    vrName = apple_name_rsc
@@ -32,6 +34,8 @@ classvars:
    vrDesc = apple_desc_rsc
 
    vrName_plural = apple_name_plural_rsc
+
+   vrEat_wav = apple_sound_rsc
 
    viIndefinite = ARTICLE_AN
 

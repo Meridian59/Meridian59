@@ -26,6 +26,8 @@ resources:
 
    TurkeyLeg_name_plural_rsc = "turkey legs"
 
+   TurkeyLeg_sound_rsc = turkey_leg_eat.ogg
+
 classvars:
 
    vrName = TurkeyLeg_name_rsc
@@ -33,6 +35,8 @@ classvars:
    vrDesc = TurkeyLeg_desc_rsc
 
    vrName_plural = TurkeyLeg_name_plural_rsc
+
+   vrEat_wav = TurkeyLeg_sound_rsc
 
    viBulk = 10
    viWeight = 9

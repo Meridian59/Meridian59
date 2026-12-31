@@ -26,6 +26,8 @@ resources:
 
    bread_name_plural_rsc = "loaves of bread"
 
+   bread_sound_rsc = bread_eat.ogg
+
 classvars:
 
    vrName = bread_name_rsc
@@ -33,6 +35,8 @@ classvars:
    vrDesc = bread_desc_rsc
 
    vrName_plural = bread_name_plural_rsc
+
+   vrEat_wav = bread_sound_rsc
 
    viBulk = 20
    viWeight = 20

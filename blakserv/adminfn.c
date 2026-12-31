@@ -69,6 +69,7 @@ void DoAdminCommand(char *admin_command);
 void AdminTable(int len_admin_table,admin_table_type command_table[],int session_id,
 				char *command);
 bool AdminIsValidBlakParm(val_type check_val);
+static bool AdminLookupCreatedObject(session_node *s,const char *str,int *object_id);
 
 void AdminHelp(int session_id,int len_command_table,admin_table_type command_table[]);
 
@@ -406,7 +407,7 @@ admin_table_type admin_create_table[] =
 	"Create account and user by name, password" },
 	{ AdminCreateDM,      {I,N},   false, A|M, NULL, 0, "dm",      "Create DM object by account id" },
 	{ AdminCreateListNode,{S,S,S,S,N},false, A, NULL, 0, "listnode","Create list node" },
-	{ AdminCreateObject,  {S,N},   true, A, NULL, 0, "object",  "Create object by class name and parms" },
+	{ AdminCreateObject,  {S,N},   true, A, NULL, 0, "object",  "Create object by class name and parms; sets $OBJ" },
 	{ AdminCreateResource,{R,N},   false, A, NULL, 0, "resource","Create resource string" },
 	{ AdminCreateTimer,   {I,S,I,N},false,A, NULL, 0, "timer","Create timer for obj id, message, milli" },
 	{ AdminCreateUser,    {I,N},   false, A|M, NULL, 0, "user",    "Create user object by account id" },
@@ -814,7 +815,12 @@ void AdminTable(int len_command_table,admin_table_type command_table[],int sessi
 			admin_parm[i] = (admin_parm_type)parm_str;
 			break;
 		case I :
-			if (sscanf(parm_str,"%d",&num) != 1)
+			if (AdminLookupCreatedObject(s,parm_str,&num))
+			{
+				if (num == INVALID_OBJECT)
+					return;
+			}
+			else if (sscanf(parm_str,"%d",&num) != 1)
 			{
 				aprintf("Parameter %d should be an int, not '%s'.\n",
 					i+1,parm_str);
@@ -891,7 +897,12 @@ void AdminTable(int len_command_table,admin_table_type command_table[],int sessi
 					aprintf("Blakod parameter %i needs value.\n",i+1);
 					return;
 				}
-				if (0 == stricmp("SELF", parm_str) && blak_val.v.tag == TAG_OBJECT &&
+				if (blak_val.v.tag == TAG_OBJECT && AdminLookupCreatedObject(s,parm_str,&num))
+				{
+					if (num == INVALID_OBJECT)
+						return;
+				}
+				else if (0 == stricmp("SELF", parm_str) && blak_val.v.tag == TAG_OBJECT &&
 					s && s->state == STATE_GAME && s->game && s->game->object_id != INVALID_OBJECT)
 				{
 					num = s->game->object_id;
@@ -962,6 +973,27 @@ bool AdminIsValidBlakParm(val_type check_val)
 	case TAG_TEMP_STRING :
 		return true;		// "quote" type parm: Assume any (non-null) string is valid
 	}
+
+	return true;
+}
+
+// Forgets $OBJ until the next "create object"
+void AdminForgetCreatedObject(session_node *s)
+{
+	s->admin_last_created_object = INVALID_OBJECT;
+}
+
+// Returns true if str is $OBJ, and sets *object_id to the object it stands
+// for.  If no object is remembered, says so and sets *object_id to
+// INVALID_OBJECT, so the caller can stop instead of using a stale id.
+static bool AdminLookupCreatedObject(session_node *s,const char *str,int *object_id)
+{
+	if (stricmp(str,"$OBJ") != 0)
+		return false;
+
+	*object_id = s->admin_last_created_object;
+	if (*object_id == INVALID_OBJECT)
+		aprintf("$OBJ not set.\n");
 
 	return true;
 }
@@ -2811,7 +2843,19 @@ void AdminSetObject(int session_id,admin_parm_type parms[],
 		return;
 	}
 
-	if (LookupAdminConstant(data_str,&data_int) == false)
+	session_node *s = GetSessionByID(session_id);
+	if (s == nullptr)
+	{
+		eprintf("AdminSetObject got invalid SESSION %i\n",session_id);
+		return;
+	}
+
+	if (tag_int == TAG_OBJECT && AdminLookupCreatedObject(s,data_str,&data_int))
+	{
+		if (data_int == INVALID_OBJECT)
+			return;
+	}
+	else if (LookupAdminConstant(data_str,&data_int) == false)
 	{
 		bool negate = false;
 
@@ -3586,6 +3630,13 @@ void AdminCreateObject(int session_id,admin_parm_type parms[],
 	char *class_name;
 	class_name = (char *)parms[0];
 
+	session_node *s = GetSessionByID(session_id);
+	if (s == nullptr)
+	{
+		eprintf("AdminCreateObject got invalid SESSION %i\n",session_id);
+		return;
+	}
+	AdminForgetCreatedObject(s);
 
 	c = GetClassByName(class_name);
 	if (c == NULL)
@@ -3605,6 +3656,7 @@ void AdminCreateObject(int session_id,admin_parm_type parms[],
 	num_blak_parm++;
 
 	new_object_id = CreateObject(c->class_id,num_blak_parm,blak_parm);
+	s->admin_last_created_object = new_object_id;
 	aprintf("Created object %i.\n",new_object_id);
 }
 

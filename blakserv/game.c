@@ -74,6 +74,8 @@ void GameExit(session_node *s)
 {
    s->exiting_state = true;	/* in case the write fails, don't let it call us again */
 
+   AdminForgetCreatedObject(s);
+
    if (s->game->object_id == INVALID_OBJECT)
       GameClientExit(s);
    else

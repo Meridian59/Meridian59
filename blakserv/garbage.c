@@ -84,6 +84,10 @@ void GarbageCollect()
 
    ForEachSession(GarbageWarnAdminSession);
 
+   // Objects get new ids below, so forget any admin session $OBJ
+   // that will be invalid after garbage collection.
+   ForEachSession(AdminForgetCreatedObject);
+
    UpdateSecurityRedbook();
 
    NewEpoch(); /* since object #'s, etc. change, we send a special byte

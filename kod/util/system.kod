@@ -6759,6 +6759,10 @@ messages:
       % https://github.com/Meridian59/Meridian59/pull/1631
       Send(self, @RecreateAllRoomPeriodicSounds);
 
+      % Wipe all outstanding Royal Ballots so no cheaply-purchased ballots remain
+      % after the ballot cost/eligibility changes.
+      Send(&BallotItem, @Delete);
+
       return;
    }
 

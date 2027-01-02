@@ -414,6 +414,7 @@ void ConfigOverride(LPCTSTR pszCmdLine)
 	 case 'H':
 	    debug(("/H: \"%s\"\n", p));
 	    strcpy(config.comm.hostname, p);
+	    config.comm.constant_host = true;
 	    break;
 
 	 case 'p':
@@ -425,6 +426,7 @@ void ConfigOverride(LPCTSTR pszCmdLine)
 	       break;
 	    }
 	    config.comm.sockport = atoi(p);
+	    config.comm.constant_port = true;
 	    break;
 
 	 case 'u':
@@ -654,6 +656,11 @@ bool WriteConfigInt(char *section, char *key, int value, char *fname)
  */
 void ConfigSetServerNameByNumber(int num)
 {
+   if (config.comm.constant_host)
+   {
+      return;
+   }
+
    snprintf(config.comm.hostname, sizeof(config.comm.hostname), config.comm.domainformat, num);
 }
 
